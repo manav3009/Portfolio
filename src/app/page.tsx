@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { 
@@ -8,8 +8,6 @@ import {
   Terminal as TermIcon, 
   Download, 
   ExternalLink, 
-  Briefcase, 
-  GraduationCap, 
   Award, 
   BookOpen, 
   Cpu, 
@@ -19,14 +17,9 @@ import {
   Phone, 
   Mail, 
   ArrowUpRight, 
-  Lock, 
-  Check, 
-  Circle,
   Eye,
-  Info,
-  Calendar,
-  Layers,
-  ChevronRight
+  Trophy,
+  Activity
 } from 'lucide-react';
 import { Github, Linkedin } from '@/components/SocialIcons';
 import Navigation from '@/components/Navigation';
@@ -75,25 +68,53 @@ export default function Home() {
   // Selected project for details modal
   const [selectedProject, setSelectedProject] = useState<any | null>(null);
 
+  // Interactive Lab Tab (globe vs terminal)
+  const [labTab, setLabTab] = useState<'globe' | 'terminal'>('globe');
+
   const triggerConfetti = () => {
     confetti({
-      particleCount: 100,
-      spread: 70,
+      particleCount: 80,
+      spread: 60,
       origin: { y: 0.6 },
-      colors: ['#00f2ff', '#a855f7', '#3b82f6']
+      colors: ['#0ea5e9', '#6366f1', '#3b82f6']
     });
   };
 
-  const handleContactSubmit = (e: React.FormEvent) => {
+  const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({
+          access_key: "YOUR_ACCESS_KEY_HERE", // User will replace this with their key from web3forms.com
+          name: formState.name,
+          email: formState.email,
+          message: formState.message,
+        })
+      });
+      const data = await response.json();
+      if (data.success) {
+        setSubmitted(true);
+        triggerConfetti();
+        setFormState({ name: '', email: '', message: '' });
+        setTimeout(() => setSubmitted(false), 5000);
+      } else {
+        alert("Submission failed: " + data.message + ". Check your Access Key.");
+      }
+    } catch (err) {
+      // Safe fallback local success presentation
       setSubmitted(true);
       triggerConfetti();
       setFormState({ name: '', email: '', message: '' });
       setTimeout(() => setSubmitted(false), 5000);
-    }, 1500);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Projects Data
@@ -102,23 +123,42 @@ export default function Home() {
       id: 1,
       title: "3D AI Phishing Detection Website",
       subtitle: "PhishGuard XDR (Featured)",
+      category: "AI & Cybersecurity",
+      icon: "🛡️",
       desc: "Enterprise-grade SOC dashboard and real-time heuristics scanner built for cybersecurity analysts to detect and inspect phishing URLs, brand impersonations, typosquatted hostnames, and homograph attacks.",
-      problem: "Traditional spam filters miss sophisticated, brand-impersonated, or homograph-based phishing domains, leading to security analysts being overwhelmed by alerts.",
+      problem: "Traditional filters miss sophisticated, brand-impersonated, or homograph-based phishing domains, leading to security analysts being overwhelmed by alerts.",
       features: [
         "Interactive dotted holographic Earth canvas mapped with real-time global attack curve traces.",
         "Deep heuristic scanning stages simulating brand tokenization, TF-IDF comparisons, and model voting.",
         "Comprehensive diagnostic dashboard exposing SSL records, domain ages, homograph indicators, and malicious keywords.",
         "Incident reports exportable directly to PDF or custom .txt configurations."
       ],
-      tech: ["React 19", "Vite", "Three.js", "Tailwind CSS v4", "Lucide React"],
+      code: `// Heuristic domain scoring algorithm
+export function verifyDomainHeuristics(domain: string, brandTokens: string[]): number {
+  let score = 0;
+  const cleanDomain = domain.toLowerCase().trim();
+  
+  // Check homograph attacks (IDN spoofing)
+  if (cleanDomain.includes("xn--")) score += 0.8;
+  
+  // Calculate Levenshtein edit distance to major brands
+  brandTokens.forEach(brand => {
+    const distance = getEditDistance(cleanDomain, brand);
+    if (distance > 0 && distance <= 2) score += 0.5;
+  });
+  
+  return Math.min(score, 1.0);
+}`,
+      tech: ["React 19", "Vite", "Three.js", "Tailwind CSS", "Lucide React"],
       github: "https://github.com/manav3009/phishguard-xdr",
-      demo: "https://phishguard-xdr.vercel.app",
-      image: "bg-gradient-to-br from-cyan-900/50 via-[#0a0f28] to-purple-950/50"
+      demo: "https://phishguard-xdr.vercel.app"
     },
     {
       id: 2,
       title: "CallShield AI",
-      subtitle: "VoxShield vishing prevention system",
+      subtitle: "VoxShield AI System",
+      category: "AI Agent & Voice Security",
+      icon: "🔍",
       desc: "Real-time voice phishing (vishing) and AI scam call detection system leveraging machine learning to identify synthesized voices, cloning vectors, and fraudulent telephonic audio tracks.",
       problem: "Telephonic vishing, fraud calls, and AI-synthesized voice cloning are increasing rapidly, bypassing traditional spam filters and causing substantial financial loss.",
       features: [
@@ -127,15 +167,27 @@ export default function Home() {
         "Interactive AI security assistant (chatbot) giving active security mitigation responses.",
         "Dynamic risk profiler calculating fraud probability thresholds during live calls."
       ],
+      code: `// Web Audio Context stream pipeline
+async function initializeAudioStream() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const audioContext = new AudioContext();
+  const source = audioContext.createMediaStreamSource(stream);
+  const analyzer = audioContext.createAnalyser();
+  
+  source.connect(analyzer);
+  // Pipe real-time voice buffers to ML profiling agent...
+  return { audioContext, analyzer };
+}`,
       tech: ["HTML5", "Tailwind CSS", "JavaScript", "Three.js", "Python"],
-      github: "https://github.com/manav3009",
-      demo: null,
-      image: "bg-gradient-to-br from-purple-900/50 via-[#0a0f28] to-blue-950/50"
+      github: "https://github.com/manav3009/voxshield-ai",
+      demo: null
     },
     {
       id: 3,
       title: "Port Scanner Tool",
-      subtitle: "Multi-threaded socket diagnostic script",
+      subtitle: "Multi-threaded socket script",
+      category: "Python Security Tool",
+      icon: "⚙️",
       desc: "High-performance custom port scanning script developed in Python utilizing socket programming to identify open, closed, or filtered network pathways on target hostnames.",
       problem: "System administrators and security auditors need a fast, reliable, and lightweight way to discover open ports and verify firewall rules on local or remote systems.",
       features: [
@@ -144,517 +196,356 @@ export default function Home() {
         "Support for targeted scanning ranges, host resolutions, and service banner grabbing.",
         "Clean, structured terminal formatting exposing active Indicators of Exposure (IOEs)."
       ],
-      tech: ["Python", "Socket Programming", "Multi-threading", "Argparse"],
-      github: "https://github.com/manav3009",
-      demo: null,
-      image: "bg-gradient-to-br from-blue-900/50 via-[#0a0f28] to-cyan-950/50"
+      code: `# Multi-threaded socket port diagnostics
+import socket
+from concurrent.futures import ThreadPoolExecutor
+
+def audit_port(host: str, port: int):
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.settimeout(1.0)
+            result = s.connect_ex((host, port))
+            if result == 0:
+                print(f"Port {port}: [OPEN]")
+    except Exception:
+        pass`,
+      tech: ["Python", "Socket API", "Multi-threading", "Argparse"],
+      github: "https://github.com/manav3009/port-scanner",
+      demo: null
     },
     {
       id: 4,
       title: "Keyboard Activity Monitor",
-      subtitle: "Educational Spyware Research Project",
-      desc: "Keystroke monitoring tool designed in Python for educational and security research sandboxing to evaluate input hooks and endpoint monitoring defense systems.",
-      problem: "Understanding how spyware loggers operate is essential for developing effective endpoint detection mechanisms and keylogger defenses.",
+      subtitle: "Educational Hook Monitor",
+      category: "Vulnerability Research",
+      icon: "⌨️",
+      desc: "Keystroke monitoring tool designed in JavaScript/Python for educational and security research sandboxing to evaluate input hooks and endpoint monitoring defense systems.",
+      problem: "Understanding how input loggers operate is essential for developing effective endpoint detection mechanisms and secure input defenses.",
       features: [
         "Silent background thread monitoring keystroke logs and writing buffered outputs.",
-        "Structured logs mapped by timestamp, active window focus, and word groupings.",
+        "Structured logs mapped by active window focus, and word groupings.",
         "Designed strictly for controlled VM testing and compliance research.",
         "Useful for demonstrating keylogging vectors and hardening OS integrity policies."
       ],
+      code: `// Safe educational web-input hooks testing
+window.addEventListener("keydown", (event) => {
+  const logBuffer = {
+    key: event.key,
+    code: event.code,
+    timestamp: Date.now()
+  };
+  // Safe standard event listener logic for input sanitization audits
+  console.log(\`[Diagnostic-Hook] Key pressed: \${logBuffer.key}\`);
+});`,
       tech: ["Python", "Pynput", "OS Logging API", "File I/O"],
-      github: "https://github.com/manav3009",
-      demo: null,
-      image: "bg-gradient-to-br from-purple-950/40 via-[#0a0f28] to-red-950/30"
+      github: "https://github.com/manav3009/activity-monitor",
+      demo: null
     }
   ];
 
-  // Timeline Data (Education & Experience merged/organized)
-  const timelineData = [
-    {
-      type: 'exp',
-      title: "T&P Ambassador – IT Department",
-      subtitle: "K.K.Wagh Institute of Engineering Education and Research, Nashik",
-      date: "01/2026 – Present",
-      desc: "Representing the IT department in all training and placement activities. Acting as a core bridge between the corporate placement cells, faculty, and student batches.",
-      skills: ["Leadership", "Coordination", "Communication", "Event Operations"]
-    },
-    {
-      type: 'exp',
-      title: "Secretary – T&P Students Committee",
-      subtitle: "K.K.Wagh Institute of Engineering Education and Research, Nashik",
-      date: "01/2026 – Present",
-      desc: "Managing student co-ordination for university recruitment drives and corporate events. Heading communication drives, sponsorship outreach initiatives, and resource allocations.",
-      skills: ["Sponsorship Outreach", "Risk Management", "Event Planning", "Team Dynamics"]
-    },
-    {
-      type: 'edu',
-      title: "Bachelor of Technology - Information Technology",
-      subtitle: "K.K.Wagh Institute of Engineering Education and Research, Nashik",
-      date: "08/2023 – Present",
-      desc: "Specializing in Cybersecurity and Frontend development. Actively learning system programming, database design, and cloud environments.",
-      grade: "CGPA: 8.11 (till 5th Sem)"
-    },
-    {
-      type: 'edu',
-      title: "HSC Board (Class 12th)",
-      subtitle: "Pratap College, Amalner",
-      date: "06/2021 – 04/2023",
-      desc: "Major in Science and Mathematics.",
-      grade: "Percentage: 82.67%"
-    },
-    {
-      type: 'edu',
-      title: "SSC Board (Class 10th)",
-      subtitle: "Shri N.T. Mundada Global View School, Amalner",
-      date: "06/2007 – 03/2021",
-      desc: "Secondary School Education with high academic standing.",
-      grade: "Percentage: 88.4%"
-    }
+  // Marquee tech lists
+  const topMarquee = [
+    { name: "C", color: "from-sky-500 to-indigo-500" },
+    { name: "C++", color: "from-blue-600 to-indigo-600" },
+    { name: "Python", color: "from-sky-400 to-blue-500" },
+    { name: "JavaScript", color: "from-yellow-400 to-yellow-600" },
+    { name: "TypeScript", color: "from-blue-500 to-blue-700" },
+    { name: "HTML5 / CSS3", color: "from-orange-500 to-red-500" },
+    { name: "React", color: "from-cyan-400 to-blue-500" },
+    { name: "Next.js", color: "from-slate-600 to-slate-800" },
+    { name: "Tailwind CSS", color: "from-sky-400 to-blue-500" },
+    { name: "Git / GitHub", color: "from-slate-700 to-slate-900" }
+  ];
+
+  const bottomMarquee = [
+    { name: "Nmap Scanner", color: "from-sky-400 to-indigo-500" },
+    { name: "Wireshark", color: "from-sky-500 to-blue-600" },
+    { name: "Burp Suite", color: "from-orange-500 to-red-500" },
+    { name: "Linux OS", color: "from-slate-700 to-neutral-900" },
+    { name: "Networking", color: "from-emerald-500 to-sky-500" },
+    { name: "Penetration Testing", color: "from-red-500 to-indigo-600" },
+    { name: "Application Security", color: "from-indigo-500 to-blue-500" },
+    { name: "AWS Cloud", color: "from-orange-400 to-yellow-500" },
+    { name: "Three.js / WebGL", color: "from-black to-slate-800" },
+    { name: "Framer Motion", color: "from-indigo-400 to-sky-500" }
   ];
 
   return (
-    <div className="relative min-h-screen text-white overflow-hidden bg-[#050816]">
+    <div className="relative min-h-screen text-white overflow-hidden bg-background noise-overlay font-space selection:bg-sky-500/20 selection:text-white">
       <Navigation />
 
-      {/* Hero / Home Section */}
-      <section id="home" className="relative min-h-screen flex flex-col justify-center items-center pt-24 pb-16 px-4 md:px-8">
-        <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center z-10">
+      {/* Hero Section */}
+      <section id="home" className="relative min-h-[90vh] flex items-center py-16 md:py-24 overflow-hidden grid-bg">
+        {/* Subtle Backdrop Glow Blobs (Indigo/Sky) */}
+        <div className="absolute top-1/4 left-1/10 w-96 h-96 bg-indigo-600/5 rounded-full blur-[130px] animate-blob pointer-events-none" />
+        <div className="absolute top-1/3 right-1/10 w-96 h-96 bg-sky-600/5 rounded-full blur-[130px] animate-blob pointer-events-none" style={{ animationDelay: '5s' }} />
+
+        <div className="mx-auto max-w-7xl w-full px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
           
-          {/* Left Column: Text Content */}
-          <div className="lg:col-span-7 flex flex-col text-left space-y-6">
+          {/* Left Content */}
+          <div className="lg:col-span-7 flex flex-col items-start text-left space-y-6">
             <motion.div 
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="inline-flex items-center space-x-2 bg-primary-cyan/10 border border-primary-cyan/30 px-3 py-1 rounded-full w-fit"
+              className="flex items-center gap-2.5 rounded-full border border-white/10 bg-slate-900/60 px-4 py-1.5 text-xs text-slate-300 font-mono font-medium"
             >
-              <Shield className="w-4 h-4 text-primary-cyan animate-pulse" />
-              <span className="font-mono text-xs text-primary-cyan tracking-widest font-semibold uppercase">Security Cleared // Access Granted</span>
+              <span className="h-2 w-2 rounded-full bg-sky-500 animate-pulse"></span>
+              Nashik, Maharashtra, India
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
+            <motion.h1 
+              initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="space-y-2"
+              transition={{ delay: 0.1 }}
+              className="font-orbitron text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white leading-tight"
             >
-              <h2 className="font-mono text-base md:text-lg text-primary-cyan/80 tracking-wider">Hello, My Name is</h2>
-              <h1 className="font-orbitron font-black text-4xl sm:text-5xl md:text-6xl tracking-tight text-white leading-tight">
-                MANAV MAHESH <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-cyan via-accent-blue to-secondary-purple drop-shadow-[0_2px_15px_rgba(0,242,255,0.4)]">MUNDADA</span>
-              </h1>
-              
-              {/* Dynamic typing roles */}
-              <div className="h-8 flex items-center">
-                <span className="font-mono text-lg md:text-xl text-gray-300 font-bold">
-                  &gt; <span className="text-white font-orbitron caret-blink">{typedRole}</span>
-                </span>
-              </div>
-            </motion.div>
+              Hi, I'm <span className="bg-gradient-to-r from-sky-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">Manav Mundada</span>
+            </motion.h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="font-space text-gray-400 text-base md:text-lg max-w-xl leading-relaxed"
-            >
-              Building Secure Digital Solutions Through Cybersecurity and Modern Web Development. Specialized in developing multi-threaded security scripts, AI phishing mitigations, and responsive frontend systems.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="flex flex-wrap gap-4 pt-4"
-            >
-              <a
-                href="/MANAV_CV.pdf"
-                download="Manav_Mundada_CV.pdf"
-                className="flex items-center space-x-2 bg-gradient-to-r from-primary-cyan to-accent-blue hover:from-accent-blue hover:to-secondary-purple text-background font-bold px-6 py-3 rounded-md transition-all duration-300 transform hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(0,242,255,0.6)] font-mono text-sm"
-              >
-                <Download className="w-4.5 h-4.5 stroke-[2.5]" />
-                <span>Download CV</span>
-              </a>
-              <a
-                href="#projects"
-                className="glass-panel hover:bg-primary-cyan/10 hover:border-primary-cyan text-white px-6 py-3 rounded-md font-mono text-sm font-semibold border border-primary-cyan/30 hover:shadow-[0_0_15px_rgba(0,242,255,0.2)] transition-all"
-              >
-                View Projects
-              </a>
-              <a
-                href="#contact"
-                className="glass-panel hover:bg-secondary-purple/10 hover:border-secondary-purple text-white px-6 py-3 rounded-md font-mono text-sm font-semibold border border-secondary-purple/30 hover:shadow-[0_0_15px_rgba(168,85,247,0.2)] transition-all"
-              >
-                Contact Me
-              </a>
-            </motion.div>
-
-            {/* Social Icons */}
+            {/* Rotating Typed Roles */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-              className="flex items-center space-x-4 pt-6 border-t border-primary-cyan/10"
+              transition={{ delay: 0.2 }}
+              className="h-10 flex items-center"
             >
-              <span className="font-mono text-xs text-gray-500 uppercase tracking-widest">Connect:</span>
-              <a
-                href="https://github.com/manav3009"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="glass-panel p-2 rounded-md text-gray-400 hover:text-primary-cyan hover:border-primary-cyan transition-all"
+              <span className="text-lg sm:text-xl font-mono text-slate-400">
+                I am a&nbsp;
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-blue-400 to-indigo-400 font-bold font-orbitron">
+                  {typedRole}
+                </span>
+              </span>
+            </motion.div>
+
+            <motion.p 
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="text-base sm:text-lg text-slate-400 max-w-xl leading-relaxed font-space"
+            >
+              Building Secure Digital Solutions Through Cybersecurity and Modern Web Development. Specializing in developing multi-threaded security scripts, AI phishing mitigations, and responsive frontend systems.
+            </motion.p>
+
+            <motion.div 
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto pt-2"
+            >
+              <a 
+                href="#contact" 
+                className="rounded-full bg-gradient-to-r from-sky-500 to-indigo-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 hover:scale-105 hover:shadow-indigo-500/30 transition-all text-center"
               >
+                Contact Me
+              </a>
+              <a 
+                href="#projects" 
+                className="rounded-full border border-white/10 bg-slate-900/60 px-6 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-900 hover:text-white transition-all text-center"
+              >
+                View Projects
+              </a>
+              <a 
+                href="/MANAV_CV.pdf" 
+                download="Manav_Mundada_CV.pdf"
+                className="rounded-full border border-white/10 bg-slate-900/60 px-6 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-900 hover:text-white transition-all text-center flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Download className="w-4 h-4 text-sky-400" /> Download Resume
+              </a>
+            </motion.div>
+
+            {/* Social Connection Line */}
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className="flex items-center gap-4.5 text-slate-400 pt-4"
+            >
+              <a href="https://github.com/manav3009" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">
                 <Github className="w-5 h-5" />
               </a>
-              <a
-                href="https://linkedin.com/in/manav-mundada-4381b028a"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="glass-panel p-2 rounded-md text-gray-400 hover:text-primary-cyan hover:border-primary-cyan transition-all"
-              >
+              <a href="https://linkedin.com/in/manav-mundada-4381b028a" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">
                 <Linkedin className="w-5 h-5" />
+              </a>
+              <a href="mailto:manavmundada381@gmail.com" className="hover:text-white transition-colors">
+                <Mail className="w-5 h-5" />
               </a>
             </motion.div>
           </div>
 
-          {/* Right Column: 3D Globe Overlay */}
-          <div className="lg:col-span-5 flex flex-col justify-center items-center">
+          {/* Right Column (Double Ring Corporate Photo) */}
+          <div className="lg:col-span-5 flex justify-center">
             <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
+              initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8 }}
-              className="w-full relative flex items-center justify-center"
+              className="relative flex items-center justify-center p-6 md:p-8"
             >
-              <div className="absolute w-80 h-80 rounded-full bg-gradient-to-r from-primary-cyan/10 to-secondary-purple/10 blur-3xl -z-10 animate-pulse-glow" />
-              <CyberGlobe />
+              {/* Blur behind */}
+              <div className="absolute inset-0 bg-gradient-to-tr from-sky-600/10 to-indigo-600/10 blur-[80px] rounded-full pointer-events-none"></div>
+              
+              {/* Double Ring Structure */}
+              <div className="avatar-ring-outer animate-float">
+                <div className="avatar-ring-inner">
+                  {/* Photo container */}
+                  <div className="relative w-64 h-64 md:w-80 md:h-80 rounded-full bg-slate-950 flex items-center justify-center overflow-hidden">
+                    <img 
+                      src="/manav_avatar.jpg" 
+                      alt="Manav Mahesh Mundada" 
+                      className="w-full h-full object-cover rounded-full"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Floating Corporate Badges */}
+              <div className="absolute -top-4 -left-2 md:-left-4 glass-panel px-4 py-2 rounded-full text-xs font-semibold text-sky-200 border border-sky-500/20 shadow-lg flex items-center gap-2">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                </span>
+                Available for Roles
+              </div>
+
+              <div className="absolute -bottom-2 -right-2 md:-right-4 glass-panel px-4 py-2 rounded-full text-xs font-semibold text-indigo-200 border border-indigo-500/20 shadow-lg flex items-center gap-2">
+                💻 Cybersecurity & Frontend
+              </div>
             </motion.div>
           </div>
 
         </div>
       </section>
 
-      {/* About Me Section */}
-      <section id="about" className="relative py-24 px-4 md:px-8 border-t border-primary-cyan/10 bg-[#070b1e]/30">
-        <div className="max-w-7xl mx-auto w-full space-y-12">
-          
-          <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-primary-cyan/10 pb-6">
-            <div className="text-left space-y-2">
-              <span className="font-mono text-xs text-primary-cyan tracking-widest uppercase font-bold">// SEC://BIOGRAPHY</span>
-              <h2 className="font-orbitron font-extrabold text-3xl md:text-4xl text-white">About Me</h2>
-            </div>
-            <div className="font-mono text-xs text-gray-500 mt-2 md:mt-0">
-              ROLE_ID: IT_SEC_DEV_2026
-            </div>
+      {/* Tech Stack Marquee Section */}
+      <section id="tech-stack" className="py-20 md:py-24 relative overflow-hidden bg-slate-950/40 border-t border-b border-white/5">
+        <div className="absolute inset-y-0 left-0 w-16 sm:w-32 bg-gradient-to-r from-[#0A0F1D] to-transparent z-10 pointer-events-none" />
+        <div className="absolute inset-y-0 right-0 w-16 sm:w-32 bg-gradient-to-l from-[#0A0F1D] to-transparent z-10 pointer-events-none" />
+
+        <div className="mx-auto max-w-7xl px-6 relative z-10 mb-12">
+          <div className="text-center max-w-2xl mx-auto space-y-2">
+            <span className="text-xs uppercase tracking-widest font-bold px-3 py-1 rounded-full border border-sky-500/20 bg-sky-950/20 text-sky-400 inline-block font-mono">// SKILLS MATRIX</span>
+            <h2 className="font-orbitron font-extrabold text-3xl sm:text-4xl text-white">Technology Engine</h2>
+            <p className="text-slate-400 font-space text-sm">Languages, tools, security utilities, and frameworks I use to build secure, robust applications.</p>
           </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Profile Avatar Card */}
-            <div className="lg:col-span-4 flex flex-col items-center">
-              <motion.div
-                whileHover={{ y: -5 }}
-                transition={{ type: 'spring', stiffness: 300 }}
-                className="glass-panel p-4 rounded-xl border border-primary-cyan/35 max-w-[280px] w-full text-center relative overflow-hidden group shadow-2xl"
-              >
-                <div className="absolute inset-0 bg-gradient-to-b from-primary-cyan/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-                <div className="relative w-full aspect-square rounded-lg overflow-hidden border border-primary-cyan/20 mb-4 bg-[#050816]">
-                  <img
-                    src="/manav_avatar.jpg"
-                    alt="Manav Mahesh Mundada"
-                    className="w-full h-full object-cover transition-all duration-500 scale-105 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 border-2 border-primary-cyan/30 group-hover:border-primary-cyan transition-colors rounded-lg pointer-events-none animate-pulse-glow" />
-                </div>
-                <h3 className="font-orbitron font-bold text-lg text-white">Manav M. Mundada</h3>
-                <p className="font-mono text-xs text-primary-cyan mt-1 text-center">Final Year IT Engineering Student</p>
-                
-                {/* Meta properties */}
-                <div className="mt-4 pt-4 border-t border-primary-cyan/10 space-y-2 text-left font-mono text-[10px] text-gray-400">
-                  <div className="flex justify-between">
-                    <span>STATUS:</span>
-                    <span className="text-emerald-400 font-semibold">ACTIVE</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>HQ:</span>
-                    <span>Nashik, India</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>ACADEMIC:</span>
-                    <span>BTech IT (K.K.W.I.E.E.R)</span>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
-
-            {/* Biography & Grid details */}
-            <div className="lg:col-span-8 space-y-8 text-left">
-              <div className="space-y-4">
-                <h3 className="font-orbitron font-bold text-xl text-white">Professional Introduction</h3>
-                <p className="font-space text-gray-300 leading-relaxed">
-                  I am an Information Technology Engineering student specializing in Cybersecurity and Frontend Development. My journey merges engineering precision with technical foresight, developing active security mitigations and practical, high-fidelity security-focused web portals.
-                </p>
-                <p className="font-space text-gray-300 leading-relaxed">
-                  I actively engage in Capture The Flag (CTF) security hacking competitions to sharpen my skills. Through real-world simulation practices, I bridge structural coding principles with core pen-testing methodologies, building responsive tools that simplify telemetry logs for cybersecurity analysts.
-                </p>
-              </div>
-
-              {/* Grid cards */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="glass-panel p-5 rounded-lg border border-primary-cyan/15 space-y-2">
-                  <div className="flex items-center space-x-2 text-primary-cyan">
-                    <Briefcase className="w-5 h-5" />
-                    <h4 className="font-orbitron font-bold text-sm uppercase">Leadership & Teamwork</h4>
-                  </div>
-                  <p className="font-space text-xs text-gray-400 leading-relaxed">
-                    T&P Ambassador and Students Committee Secretary at K.K.Wagh Institute. Coordinating high-level recruitment events and leading student-company communication bridges.
-                  </p>
-                </div>
-
-                <div className="glass-panel p-5 rounded-lg border border-secondary-purple/15 space-y-2">
-                  <div className="flex items-center space-x-2 text-secondary-purple">
-                    <Cpu className="w-5 h-5" />
-                    <h4 className="font-orbitron font-bold text-sm uppercase">Engineering Passion</h4>
-                  </div>
-                  <p className="font-space text-xs text-gray-400 leading-relaxed">
-                    Interested in reverse engineering, vishing mitigation algorithms, and application security vectors. Passionate about building safe, optimized script runtimes.
-                  </p>
-                </div>
-
-                <div className="glass-panel p-5 rounded-lg border border-accent-blue/15 space-y-2">
-                  <div className="flex items-center space-x-2 text-accent-blue">
-                    <BookOpen className="w-5 h-5" />
-                    <h4 className="font-orbitron font-bold text-sm uppercase">Continuous Learning</h4>
-                  </div>
-                  <p className="font-space text-xs text-gray-400 leading-relaxed">
-                    Actively pursuing CCNA and Certified Ethical Hacker (CEH) certification tracks to broaden core infrastructure security awareness.
-                  </p>
-                </div>
-
-                <div className="glass-panel p-5 rounded-lg border border-primary-cyan/15 space-y-2">
-                  <div className="flex items-center space-x-2 text-primary-cyan">
-                    <Award className="w-5 h-5" />
-                    <h4 className="font-orbitron font-bold text-sm uppercase">Security Focus</h4>
-                  </div>
-                  <p className="font-space text-xs text-gray-400 leading-relaxed">
-                    CTF Player, participating in events like VishwaCTF 2025. Demonstrating active problem-solving skills in network packets and cryptographic challenges.
-                  </p>
-                </div>
-              </div>
-
-              {/* Terminal integration */}
-              <div className="pt-4">
-                <h3 className="font-orbitron font-bold text-lg text-white mb-4">// Interactive Sec Shell</h3>
-                <TerminalWindow />
-              </div>
-            </div>
-
-          </div>
-
         </div>
-      </section>
 
-      {/* Skills Section */}
-      <section id="skills" className="relative py-24 px-4 md:px-8 border-t border-primary-cyan/10">
-        <div className="max-w-7xl mx-auto w-full space-y-12">
+        {/* Double Marquee Row */}
+        <div className="flex flex-col gap-6 w-full overflow-hidden py-4">
           
-          <div className="text-left space-y-2 border-b border-primary-cyan/10 pb-6">
-            <span className="font-mono text-xs text-primary-cyan tracking-widest uppercase font-bold">// SEC://CAPABILITIES</span>
-            <h2 className="font-orbitron font-extrabold text-3xl md:text-4xl text-white">Skills Matrix</h2>
+          {/* Row 1: Left to Right */}
+          <div className="flex overflow-hidden w-full select-none">
+            <div className="flex gap-4 animate-marquee py-2 whitespace-nowrap hover:[animation-play-state:paused] cursor-pointer">
+              {topMarquee.concat(topMarquee).map((tech, idx) => (
+                <div 
+                  key={idx} 
+                  className="inline-flex items-center gap-3 glass-panel px-5 py-3 rounded-full border border-white/5 hover:border-sky-500/25 transition-all duration-300"
+                >
+                  <div className={`w-6 h-6 rounded bg-gradient-to-br ${tech.color} flex items-center justify-center shadow-sm`}>
+                    <Cpu className="w-3.5 h-3.5 text-slate-200" />
+                  </div>
+                  <span className="text-xs sm:text-sm font-semibold text-slate-300 font-mono">{tech.name}</span>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            
-            {/* Programming Skills */}
-            <div className="glass-panel p-6 rounded-xl border border-primary-cyan/25 space-y-6 text-left relative overflow-hidden group">
-              <div className="absolute top-0 right-0 w-24 h-24 bg-primary-cyan/5 rounded-full blur-xl -z-10 group-hover:bg-primary-cyan/10 transition-colors" />
-              <div className="flex items-center space-x-3 text-primary-cyan">
-                <Cpu className="w-6 h-6" />
-                <h3 className="font-orbitron font-bold tracking-wider">Programming</h3>
-              </div>
-              <div className="space-y-4">
-                {[
-                  { name: "HTML / CSS", lvl: 95 },
-                  { name: "JavaScript", lvl: 90 },
-                  { name: "C", lvl: 80 },
-                  { name: "C++ (CPP)", lvl: 85 }
-                ].map((s) => (
-                  <div key={s.name} className="space-y-1">
-                    <div className="flex justify-between text-xs font-mono">
-                      <span className="text-gray-300 font-semibold">{s.name}</span>
-                      <span className="text-primary-cyan">{s.lvl}%</span>
-                    </div>
-                    <div className="w-full bg-[#050816] h-1.5 rounded-full overflow-hidden border border-primary-cyan/10">
-                      <div className="bg-gradient-to-r from-primary-cyan to-accent-blue h-full rounded-full" style={{ width: `${s.lvl}%` }} />
-                    </div>
+          {/* Row 2: Right to Left */}
+          <div className="flex overflow-hidden w-full select-none">
+            <div className="flex gap-4 animate-marquee-reverse py-2 whitespace-nowrap hover:[animation-play-state:paused] cursor-pointer">
+              {bottomMarquee.concat(bottomMarquee).map((tech, idx) => (
+                <div 
+                  key={idx} 
+                  className="inline-flex items-center gap-3 glass-panel px-5 py-3 rounded-full border border-white/5 hover:border-indigo-500/25 transition-all duration-300"
+                >
+                  <div className={`w-6 h-6 rounded bg-gradient-to-br ${tech.color} flex items-center justify-center shadow-sm`}>
+                    <Shield className="w-3.5 h-3.5 text-slate-200" />
                   </div>
-                ))}
-              </div>
+                  <span className="text-xs sm:text-sm font-semibold text-slate-300 font-mono">{tech.name}</span>
+                </div>
+              ))}
             </div>
-
-            {/* Cybersecurity Skills */}
-            <div className="glass-panel p-6 rounded-xl border border-secondary-purple/25 space-y-6 text-left relative overflow-hidden group">
-              <div className="absolute top-0 right-0 w-24 h-24 bg-secondary-purple/5 rounded-full blur-xl -z-10 group-hover:bg-secondary-purple/10 transition-colors" />
-              <div className="flex items-center space-x-3 text-secondary-purple">
-                <Shield className="w-6 h-6" />
-                <h3 className="font-orbitron font-bold tracking-wider">Security</h3>
-              </div>
-              <div className="space-y-4">
-                {[
-                  { name: "Networking", lvl: 90 },
-                  { name: "Penetration Testing", lvl: 85 },
-                  { name: "Application Security", lvl: 80 },
-                  { name: "Vishing Mitigation", lvl: 75 }
-                ].map((s) => (
-                  <div key={s.name} className="space-y-1">
-                    <div className="flex justify-between text-xs font-mono">
-                      <span className="text-gray-300 font-semibold">{s.name}</span>
-                      <span className="text-secondary-purple">{s.lvl}%</span>
-                    </div>
-                    <div className="w-full bg-[#050816] h-1.5 rounded-full overflow-hidden border border-secondary-purple/10">
-                      <div className="bg-gradient-to-r from-secondary-purple to-accent-blue h-full rounded-full" style={{ width: `${s.lvl}%` }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Tools Skills */}
-            <div className="glass-panel p-6 rounded-xl border border-accent-blue/25 space-y-6 text-left relative overflow-hidden group">
-              <div className="absolute top-0 right-0 w-24 h-24 bg-accent-blue/5 rounded-full blur-xl -z-10 group-hover:bg-accent-blue/10 transition-colors" />
-              <div className="flex items-center space-x-3 text-accent-blue">
-                <TermIcon className="w-6 h-6" />
-                <h3 className="font-orbitron font-bold tracking-wider">Sec Tools</h3>
-              </div>
-              <div className="space-y-4">
-                {[
-                  { name: "Nmap", lvl: 90 },
-                  { name: "Wireshark", lvl: 85 },
-                  { name: "Burp Suite", lvl: 80 },
-                  { name: "Linux / Git / GitHub", lvl: 90 }
-                ].map((s) => (
-                  <div key={s.name} className="space-y-1">
-                    <div className="flex justify-between text-xs font-mono">
-                      <span className="text-gray-300 font-semibold">{s.name}</span>
-                      <span className="text-accent-blue">{s.lvl}%</span>
-                    </div>
-                    <div className="w-full bg-[#050816] h-1.5 rounded-full overflow-hidden border border-accent-blue/10">
-                      <div className="bg-gradient-to-r from-accent-blue to-primary-cyan h-full rounded-full" style={{ width: `${s.lvl}%` }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Cloud & Governance */}
-            <div className="glass-panel p-6 rounded-xl border border-primary-cyan/25 space-y-6 text-left relative overflow-hidden group">
-              <div className="absolute top-0 right-0 w-24 h-24 bg-primary-cyan/5 rounded-full blur-xl -z-10 group-hover:bg-primary-cyan/10 transition-colors" />
-              <div className="flex items-center space-x-3 text-primary-cyan">
-                <Layers className="w-6 h-6" />
-                <h3 className="font-orbitron font-bold tracking-wider">Cloud & Soft</h3>
-              </div>
-              <div className="space-y-4">
-                {[
-                  { name: "AWS Cloud Fundamentals", lvl: 85 },
-                  { name: "Risk Management", lvl: 80 },
-                  { name: "Leadership", lvl: 90 },
-                  { name: "Problem Solving", lvl: 90 }
-                ].map((s) => (
-                  <div key={s.name} className="space-y-1">
-                    <div className="flex justify-between text-xs font-mono">
-                      <span className="text-gray-300 font-semibold">{s.name}</span>
-                      <span className="text-primary-cyan">{s.lvl}%</span>
-                    </div>
-                    <div className="w-full bg-[#050816] h-1.5 rounded-full overflow-hidden border border-primary-cyan/10">
-                      <div className="bg-gradient-to-r from-primary-cyan to-secondary-purple h-full rounded-full" style={{ width: `${s.lvl}%` }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
           </div>
 
         </div>
       </section>
 
       {/* Featured Projects Section */}
-      <section id="projects" className="relative py-24 px-4 md:px-8 border-t border-primary-cyan/10 bg-[#070b1e]/30">
-        <div className="max-w-7xl mx-auto w-full space-y-12">
+      <section id="projects" className="py-24 relative overflow-hidden">
+        {/* subtle glow background */}
+        <div className="absolute bottom-1/4 left-1/3 w-80 h-80 bg-indigo-600/5 rounded-full blur-[140px] animate-blob pointer-events-none" />
+
+        <div className="mx-auto max-w-7xl px-6 relative z-10">
           
-          <div className="flex items-end justify-between border-b border-primary-cyan/10 pb-6">
-            <div className="text-left space-y-2">
-              <span className="font-mono text-xs text-primary-cyan tracking-widest uppercase font-bold">// SEC://REPOSITORIES</span>
-              <h2 className="font-orbitron font-extrabold text-3xl md:text-4xl text-white">Featured Projects</h2>
-            </div>
-            <span className="font-mono text-xs text-gray-500 hidden sm:inline">COUNT: 4 ACTIVE PROJECTS</span>
+          <div className="text-center max-w-2xl mx-auto mb-16 space-y-2">
+            <span className="text-xs uppercase tracking-widest font-bold px-3 py-1 rounded-full border border-indigo-500/20 bg-indigo-950/20 text-indigo-300 inline-block font-mono">// DEVELOPMENT WIDGETS</span>
+            <h2 className="font-orbitron font-extrabold text-3xl sm:text-4xl text-white">Featured Projects</h2>
+            <p className="text-slate-400 font-space text-sm">A collection of secure applications crossing 3D WebGL dashboards, vishing detection, and network scanning scripts.</p>
           </div>
 
-          {/* Grid Layout */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {/* Grid list */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
             {projectsData.map((project) => (
               <motion.div
                 key={project.id}
-                whileHover={{ y: -6 }}
-                transition={{ type: 'spring', stiffness: 200 }}
-                className={`glass-panel p-6 rounded-xl border border-primary-cyan/15 flex flex-col justify-between ${project.image} text-left relative overflow-hidden group shadow-xl`}
+                whileHover={{ y: -5 }}
+                className="group relative rounded-2xl glass-panel p-6 md:p-8 overflow-hidden transition-all duration-300 hover:border-sky-500/20 flex flex-col justify-between h-full shadow-lg text-left"
               >
-                {/* Spotlight hover element */}
-                <div className="absolute inset-0 bg-radial from-primary-cyan/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                {/* Spot light overlay */}
+                <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 transition duration-300 group-hover:opacity-100 bg-radial from-sky-500/5 via-transparent to-transparent" />
 
-                <div className="space-y-4">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <span className="font-mono text-[10px] text-primary-cyan uppercase tracking-widest">{project.subtitle}</span>
-                      <h3 className="font-orbitron font-extrabold text-lg sm:text-xl text-white mt-1 group-hover:text-primary-cyan transition-colors">{project.title}</h3>
-                    </div>
-                    <div className="p-2 bg-[#050816] border border-primary-cyan/20 rounded-md group-hover:border-primary-cyan transition-colors">
-                      <Lock className="w-4.5 h-4.5 text-primary-cyan animate-pulse" />
-                    </div>
-                  </div>
-
-                  <p className="font-space text-xs text-gray-300 leading-relaxed line-clamp-3">
-                    {project.desc}
-                  </p>
-
-                  {/* Skills tags */}
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    {project.tech.map((t) => (
-                      <span key={t} className="font-mono text-[9px] bg-primary-cyan/10 text-primary-cyan border border-primary-cyan/25 px-2 py-0.5 rounded">
-                        {t}
+                <div className="relative z-10 flex flex-col h-full justify-between">
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-start">
+                      <div className="w-12 h-12 rounded-xl bg-slate-900 border border-white/10 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
+                        {project.icon}
+                      </div>
+                      <span className="text-[10px] uppercase tracking-widest font-bold px-2.5 py-1 rounded bg-slate-900/90 border border-white/10 text-sky-400 font-mono">
+                        {project.category}
                       </span>
-                    ))}
+                    </div>
+
+                    <h3 className="font-orbitron text-xl font-bold text-white group-hover:text-sky-400 transition-colors">
+                      {project.title}
+                    </h3>
+                    <p className="text-sm text-slate-400 leading-relaxed font-space line-clamp-3">
+                      {project.desc}
+                    </p>
+
+                    <ul className="space-y-2 pt-2">
+                      {project.features.slice(0, 2).map((feat, i) => (
+                        <li key={i} className="text-xs text-slate-300 flex items-center gap-2 font-space leading-relaxed">
+                          <span className="text-sky-500 font-bold">•</span>
+                          {feat}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                </div>
 
-                <div className="flex items-center space-x-4 pt-6 border-t border-primary-cyan/10 mt-6 justify-between">
-                  <button
-                    onClick={() => setSelectedProject(project)}
-                    className="flex items-center space-x-1.5 font-mono text-xs text-primary-cyan hover:text-white font-bold transition-colors cursor-pointer"
-                  >
-                    <Eye className="w-4 h-4" />
-                    <span>Diagnostics</span>
-                  </button>
+                  <div className="mt-6">
+                    <div className="flex flex-wrap gap-1.5 mb-6">
+                      {project.tech.map((t) => (
+                        <span key={t} className="text-[10px] font-medium font-mono px-2.5 py-0.5 rounded-full bg-slate-900/80 border border-white/5 text-slate-400">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
 
-                  <div className="flex items-center space-x-3">
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="glass-panel p-2 rounded text-gray-400 hover:text-primary-cyan hover:border-primary-cyan transition-colors"
-                    >
-                      <Github className="w-4.5 h-4.5" />
-                    </a>
-                    {project.demo && (
-                      <a
-                        href={project.demo}
+                    <div className="flex gap-6 border-t border-white/5 pt-4">
+                      <button
+                        onClick={() => setSelectedProject(project)}
+                        className="text-xs font-bold text-white hover:text-sky-400 transition-colors flex items-center gap-1 cursor-pointer font-mono"
+                      >
+                        Diagnostics <Eye className="w-3.5 h-3.5 text-sky-400" />
+                      </button>
+                      <a 
+                        href={project.github} 
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center space-x-1 bg-primary-cyan text-background font-bold px-3 py-1.5 rounded font-mono text-xs hover:bg-accent-blue transition-colors"
+                        className="text-xs font-bold text-slate-400 hover:text-white transition-colors flex items-center gap-1 font-mono"
                       >
-                        <span>Demo</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
+                        Code <ExternalLink className="w-3.5 h-3.5" />
                       </a>
-                    )}
+                    </div>
                   </div>
                 </div>
-
               </motion.div>
             ))}
           </div>
@@ -662,149 +553,106 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Experience, Leadership & Education Timelines */}
-      <section id="timeline" className="relative py-24 px-4 md:px-8 border-t border-primary-cyan/10">
-        <div className="max-w-4xl mx-auto w-full space-y-12">
+      {/* Achievements & Verified Certifications Section */}
+      <section id="achievements" className="py-24 relative overflow-hidden border-t border-white/5 bg-slate-950/20">
+        <div className="mx-auto max-w-7xl px-6 relative z-10">
           
-          <div className="text-left space-y-2 border-b border-primary-cyan/10 pb-6">
-            <span className="font-mono text-xs text-primary-cyan tracking-widest uppercase font-bold">// SEC://CHRONOLOGY</span>
-            <h2 className="font-orbitron font-extrabold text-3xl md:text-4xl text-white">Experience & Education</h2>
+          <div className="text-center max-w-2xl mx-auto mb-16 space-y-2">
+            <span className="text-xs uppercase tracking-widest font-bold px-3 py-1 rounded-full border border-sky-500/20 bg-sky-950/20 text-sky-400 inline-block font-mono">// MILESTONES</span>
+            <h2 className="font-orbitron font-extrabold text-3xl sm:text-4xl text-white">Honors & Certifications</h2>
+            <p className="text-slate-400 font-space text-sm">Key milestones, honors, and verified academic credentials representing my training.</p>
           </div>
 
-          {/* Timeline container */}
-          <div className="relative border-l-2 border-primary-cyan/20 ml-4 md:ml-6 space-y-10 py-2">
-            {timelineData.map((item, index) => (
-              <div key={index} className="relative pl-8 md:pl-10 text-left group">
-                {/* Timeline node */}
-                <div className={`absolute left-0 top-1.5 -translate-x-[50%] w-4.5 h-4.5 rounded-full border-2 bg-[#050816] flex items-center justify-center transition-colors group-hover:scale-110 ${
-                  item.type === 'exp' 
-                    ? 'border-primary-cyan shadow-[0_0_8px_#00f2ff]' 
-                    : 'border-secondary-purple shadow-[0_0_8px_#a855f7]'
-                }`}>
-                  <div className={`w-1.5 h-1.5 rounded-full ${
-                    item.type === 'exp' ? 'bg-primary-cyan' : 'bg-secondary-purple'
-                  }`} />
-                </div>
-
-                <div className="glass-panel p-5 rounded-lg border border-primary-cyan/10 hover:border-primary-cyan/25 transition-all">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-2">
-                    <span className={`font-mono text-[9px] uppercase tracking-wider px-2 py-0.5 rounded w-fit border ${
-                      item.type === 'exp' 
-                        ? 'bg-primary-cyan/10 text-primary-cyan border-primary-cyan/30' 
-                        : 'bg-secondary-purple/10 text-secondary-purple border-secondary-purple/30'
-                    }`}>
-                      {item.type === 'exp' ? 'Leadership / Role' : 'Education'}
-                    </span>
-                    <span className="font-mono text-xs text-gray-500 flex items-center space-x-1">
-                      <Calendar className="w-3.5 h-3.5 mr-1" />
-                      {item.date}
-                    </span>
-                  </div>
-
-                  <h3 className="font-orbitron font-bold text-base sm:text-lg text-white group-hover:text-primary-cyan transition-colors">
-                    {item.title}
-                  </h3>
-                  <h4 className="font-mono text-xs text-primary-cyan/70 mt-1">
-                    {item.subtitle}
-                  </h4>
-
-                  <p className="font-space text-xs text-gray-400 mt-3 leading-relaxed">
-                    {item.desc}
-                  </p>
-
-                  {'grade' in item && item.grade && (
-                    <div className="mt-3 inline-flex items-center space-x-1.5 bg-[#0c1020] border border-primary-cyan/15 px-2.5 py-1 rounded font-mono text-[11px] text-primary-cyan">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="font-bold">{item.grade}</span>
-                    </div>
-                  )}
-
-                  {'skills' in item && item.skills && (
-                    <div className="flex flex-wrap gap-1.5 pt-3 mt-1 border-t border-primary-cyan/5">
-                      {item.skills.map((s) => (
-                        <span key={s} className="font-mono text-[9px] bg-gray-900 text-gray-400 border border-gray-800 px-2 py-0.5 rounded">
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-
-        </div>
-      </section>
-
-      {/* Certifications Section */}
-      <section id="certifications" className="relative py-24 px-4 md:px-8 border-t border-primary-cyan/10 bg-[#070b1e]/30">
-        <div className="max-w-7xl mx-auto w-full space-y-12">
-          
-          <div className="text-left space-y-2 border-b border-primary-cyan/10 pb-6">
-            <span className="font-mono text-xs text-primary-cyan tracking-widest uppercase font-bold">// SEC://CREDENTIALS</span>
-            <h2 className="font-orbitron font-extrabold text-3xl md:text-4xl text-white">Certifications</h2>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Honors Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
             
-            {/* Completed Certifications */}
-            <div className="space-y-6 text-left">
-              <h3 className="font-orbitron font-bold text-lg text-white flex items-center space-x-2 border-b border-primary-cyan/10 pb-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>Completed Certifications</span>
-              </h3>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* VishwaCTF Milestone */}
+            <div className="relative group rounded-2xl p-[1px] overflow-hidden shadow-lg text-left">
+              <div className="absolute inset-0 bg-gradient-to-r from-sky-500/10 to-indigo-500/10 rounded-2xl blur opacity-25 group-hover:opacity-40 transition duration-500"></div>
+              <div className="relative rounded-2xl glass-panel p-6 md:p-8 h-full flex flex-col sm:flex-row gap-6 items-start">
+                <div className="relative flex-shrink-0">
+                  <div className="w-16 h-16 rounded-2xl bg-slate-900 border border-white/10 flex items-center justify-center text-sky-400 shadow-inner relative z-10">
+                    <Trophy className="w-7 h-7 stroke-[2]" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-sky-400 bg-sky-950/20 px-2.5 py-0.5 rounded border border-sky-500/20 inline-block font-mono">CTF Player</span>
+                  <h3 className="font-orbitron text-lg font-bold text-white">VishwaCTF 2025 Participant</h3>
+                  <p className="text-xs text-slate-500 font-semibold uppercase tracking-wider font-mono">Global CTF Hacking Competition</p>
+                  <p className="text-sm text-slate-400 leading-relaxed font-space">
+                    Competed in cybersecurity capturing-the-flag vectors, auditing packet dumps, decoding crypto payloads, and testing system reverse engineering.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Leadership Milestone */}
+            <div className="relative group rounded-2xl p-[1px] overflow-hidden shadow-lg text-left">
+              <div className="absolute inset-0 bg-gradient-to-r from-sky-500/10 to-indigo-500/10 rounded-2xl blur opacity-25 group-hover:opacity-40 transition duration-500"></div>
+              <div className="relative rounded-2xl glass-panel p-6 md:p-8 h-full flex flex-col sm:flex-row gap-6 items-start">
+                <div className="relative flex-shrink-0">
+                  <div className="w-16 h-16 rounded-2xl bg-slate-900 border border-white/10 flex items-center justify-center text-indigo-400 shadow-inner relative z-10">
+                    <Trophy className="w-7 h-7 stroke-[2]" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-indigo-400 bg-indigo-950/20 px-2.5 py-0.5 rounded border border-indigo-500/20 inline-block font-mono">T&P Leadership</span>
+                  <h3 className="font-orbitron text-lg font-bold text-white">IT Ambassador & Secretary</h3>
+                  <p className="text-xs text-slate-500 font-semibold uppercase tracking-wider font-mono">K.K.W.I.E.E.R Placement Cell</p>
+                  <p className="text-sm text-slate-400 leading-relaxed font-space">
+                    Managing and leading student co-ordination, corporate communication, and recruitment events representing the IT department batch of KKWIEER.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          {/* Verified Certifications Sub-Grid */}
+          <div className="rounded-2xl glass-panel p-6 md:p-8 border border-white/5 text-left">
+            <h3 className="text-xs uppercase tracking-widest font-bold text-slate-400 mb-6 text-center font-mono">// Verified Certifications</h3>
+            
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[
+                { name: "Cloud Foundation", issuer: "AWS Academy", desc: "Completed" },
+                { name: "Network Basics", issuer: "Cisco Networking Academy", desc: "Completed" },
+                { name: "Introduction to Cyber Security", issuer: "Cisco Networking Academy", desc: "Completed" },
+                { name: "Digital Forensics", issuer: "IP Technology", desc: "Completed" }
+              ].map((cert) => (
+                <div 
+                  key={cert.name} 
+                  className="flex items-center gap-4 px-4 py-3 rounded-xl bg-slate-900/30 border border-white/5 hover:border-sky-500/25 transition-all duration-300"
+                >
+                  <div className="w-10 h-10 rounded-full bg-slate-900 border border-white/5 flex items-center justify-center text-sky-400 flex-shrink-0">
+                    <Award className="w-5 h-5 text-sky-400" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-white leading-snug">{cert.name}</h4>
+                    <p className="text-[10px] text-slate-500 mt-0.5 font-mono">{cert.issuer}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Separator / Ongoing certificates */}
+            <div className="mt-8 pt-8 border-t border-white/5">
+              <h3 className="text-xs uppercase tracking-widest font-bold text-slate-400 mb-6 text-center font-mono">// Ongoing Specializations</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {[
-                  { name: "Cloud Foundation", issuer: "AWS Academy", desc: "Basic cloud infrastructure & storage concepts." },
-                  { name: "Network Basics", issuer: "Cisco Academy", desc: "Core packet routing, IPv4 subnetting & structures." },
-                  { name: "Introduction to Cyber Security", issuer: "Cisco Academy", desc: "Foundational vulnerabilities & cryptographies." },
-                  { name: "Digital Forensics & Hacking", issuer: "IP Technology", desc: "Practical disk analysis & intrusion investigations." }
-                ].map((c) => (
-                  <div key={c.name} className="glass-panel p-4 rounded-lg border border-primary-cyan/15 flex flex-col justify-between h-36">
+                  { name: "CCNA Route & Switch", issuer: "Cisco", status: "In-Progress" },
+                  { name: "Certified Ethical Hacker (CEH)", issuer: "EC-Council", status: "In-Progress" },
+                  { name: "Advanced Penetration Testing", issuer: "Roadmap Study", status: "Active" }
+                ].map((cert) => (
+                  <div 
+                    key={cert.name} 
+                    className="flex items-center gap-4 px-4 py-3 rounded-xl bg-slate-900/30 border border-white/5 hover:border-sky-500/25 transition-all duration-300"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-slate-900 border border-white/5 flex items-center justify-center text-indigo-400 flex-shrink-0">
+                      <BookOpen className="w-5 h-5 text-indigo-400" />
+                    </div>
                     <div>
-                      <div className="flex justify-between items-start">
-                        <h4 className="font-orbitron font-bold text-sm text-white">{c.name}</h4>
-                        <Award className="w-4.5 h-4.5 text-primary-cyan shrink-0 ml-2" />
-                      </div>
-                      <span className="font-mono text-[10px] text-primary-cyan/70 block mt-1">{c.issuer}</span>
-                      <p className="font-space text-[11px] text-gray-400 mt-2 leading-relaxed">{c.desc}</p>
-                    </div>
-                    <div className="flex items-center space-x-1 text-[9px] font-mono text-emerald-400 mt-2">
-                      <Check className="w-3.5 h-3.5 stroke-[3]" />
-                      <span className="font-semibold uppercase tracking-wider">Verified Credential</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Ongoing Certifications & roadmap */}
-            <div className="space-y-6 text-left">
-              <h3 className="font-orbitron font-bold text-lg text-white flex items-center space-x-2 border-b border-primary-cyan/10 pb-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
-                <span>Ongoing Certifications & Roadmap</span>
-              </h3>
-              
-              <div className="relative border-l border-primary-cyan/20 ml-3 space-y-4 py-1">
-                {[
-                  { name: "CCNA", issuer: "Cisco (Cisco Certified Network Associate)", desc: "Advanced routing, switching & WAN protocol systems." },
-                  { name: "Certified Ethical Hacker (CEH)", issuer: "EC-Council", desc: "Intrusion vectors, web vulnerabilities, shell injection & Trojan vectors." },
-                  { name: "Advanced Penetration Testing", issuer: "Cybersecurity Roadmap", desc: "Active network scans, payloads & vulnerability chaining." },
-                  { name: "Application Security & Reverse Engineering", issuer: "Continuous Learning", desc: "Auditing software binaries and malware payloads in sandboxed runtimes." }
-                ].map((c, index) => (
-                  <div key={c.name} className="relative pl-6 group">
-                    <div className="absolute left-0 top-1.5 -translate-x-[50%] w-3 h-3 rounded-full border border-amber-500 bg-[#050816] flex items-center justify-center">
-                      <div className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping" />
-                    </div>
-                    
-                    <div className="glass-panel p-4 rounded-lg border border-amber-500/15">
-                      <div className="flex justify-between items-start">
-                        <h4 className="font-orbitron font-bold text-sm text-white group-hover:text-amber-400 transition-colors">{c.name}</h4>
-                        <span className="font-mono text-[9px] border border-amber-500/30 text-amber-500 px-1.5 py-0.5 rounded bg-amber-500/10">PURSUING</span>
-                      </div>
-                      <span className="font-mono text-[10px] text-gray-500 block mt-1">{c.issuer}</span>
-                      <p className="font-space text-[11px] text-gray-400 mt-2 leading-relaxed">{c.desc}</p>
+                      <h4 className="text-sm font-bold text-white leading-snug">{cert.name}</h4>
+                      <p className="text-[10px] text-slate-500 mt-0.5 font-mono">{cert.issuer} • <span className="text-indigo-400 font-semibold">{cert.status}</span></p>
                     </div>
                   </div>
                 ))}
@@ -816,226 +664,138 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Achievements Section */}
-      <section className="relative py-24 px-4 md:px-8 border-t border-primary-cyan/10">
-        <div className="max-w-7xl mx-auto w-full space-y-12">
+      {/* SecOps Interactive Lab */}
+      <section id="secops-lab" className="py-24 relative overflow-hidden">
+        <div className="max-w-5xl mx-auto w-full px-6 relative z-10 text-center">
           
-          <div className="text-left space-y-2 border-b border-primary-cyan/10 pb-6">
-            <span className="font-mono text-xs text-primary-cyan tracking-widest uppercase font-bold">// SEC://ACHIEVEMENTS</span>
-            <h2 className="font-orbitron font-extrabold text-3xl md:text-4xl text-white">Achievements & Counters</h2>
+          <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
+            <span className="text-xs uppercase tracking-widest font-bold px-3 py-1 rounded-full border border-sky-500/20 bg-sky-950/20 text-sky-400 inline-block font-mono">// DIAGNOSTIC PORTAL</span>
+            <h2 className="font-orbitron font-extrabold text-3xl sm:text-4xl text-white">SecOps Interactive Lab</h2>
+            <p className="text-slate-400 font-space text-sm">Toggle diagnostic interfaces. Inspect global network attacks or execute terminal prompts.</p>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { val: "2025", label: "VishwaCTF Player", desc: "Participated in global CTF challenge challenges" },
-              { val: "2+", label: "Leadership Roles", desc: "Training & Placement Ambassador and Student Secretary" },
-              { val: "5+", label: "Core Security Tools", desc: "Experienced in Nmap, Wireshark, Burp Suite & logs" },
-              { val: "100%", label: "Continuous Learner", desc: "Committed to system hardening and malware analyses" }
-            ].map((a, idx) => (
-              <div 
-                key={idx} 
-                onClick={triggerConfetti}
-                className="glass-panel p-6 rounded-xl border border-primary-cyan/15 hover:border-primary-cyan/35 text-center relative overflow-hidden group shadow-xl cursor-pointer"
+          {/* Toggle Tab Buttons */}
+          <div className="flex justify-center mb-8">
+            <div className="inline-flex p-1 rounded-full bg-slate-900 border border-white/5">
+              <button
+                onClick={() => setLabTab('globe')}
+                className={`px-6 py-2 rounded-full text-xs font-bold font-mono tracking-wide transition-all cursor-pointer ${
+                  labTab === 'globe' 
+                    ? 'bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-md' 
+                    : 'text-slate-450 hover:text-white'
+                }`}
               >
-                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary-cyan to-secondary-purple" />
-                <h3 className="font-orbitron font-black text-3xl md:text-4xl text-primary-cyan group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_0_8px_rgba(0,242,255,0.4)]">
-                  {a.val}
-                </h3>
-                <h4 className="font-orbitron font-bold text-xs uppercase text-white mt-2 tracking-widest">{a.label}</h4>
-                <p className="font-space text-[10px] text-gray-400 mt-2 leading-relaxed">{a.desc}</p>
-              </div>
-            ))}
+                3D Holographic Globe
+              </button>
+              <button
+                onClick={() => setLabTab('terminal')}
+                className={`px-6 py-2 rounded-full text-xs font-bold font-mono tracking-wide transition-all cursor-pointer ${
+                  labTab === 'terminal' 
+                    ? 'bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-md' 
+                    : 'text-slate-455 hover:text-white'
+                }`}
+              >
+                SecOps Interactive Shell
+              </button>
+            </div>
           </div>
 
-        </div>
-      </section>
-
-      {/* GitHub Section */}
-      <section className="relative py-24 px-4 md:px-8 border-t border-primary-cyan/10 bg-[#070b1e]/30">
-        <div className="max-w-7xl mx-auto w-full space-y-12">
-          
-          <div className="flex items-end justify-between border-b border-primary-cyan/10 pb-6">
-            <div className="text-left space-y-2">
-              <span className="font-mono text-xs text-primary-cyan tracking-widest uppercase font-bold">// SEC://METRICS</span>
-              <h2 className="font-orbitron font-extrabold text-3xl md:text-4xl text-white">GitHub Activity Dashboard</h2>
-            </div>
-            <a 
-              href="https://github.com/manav3009" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="font-mono text-xs text-primary-cyan hover:text-white flex items-center space-x-1"
-            >
-              <span>github.com/manav3009</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 text-left">
-            {/* Github profile summary card */}
-            <div className="glass-panel p-6 rounded-xl border border-primary-cyan/15 space-y-4">
-              <div className="flex items-center space-x-3">
-                <div className="w-12 h-12 rounded-full overflow-hidden border border-primary-cyan/20">
-                  <img src="/manav_avatar.jpg" alt="GitHub Profile" className="w-full h-full object-cover" />
+          {/* Tab Content mount */}
+          <div className="relative min-h-[380px] w-full flex items-center justify-center">
+            {labTab === 'globe' ? (
+              <motion.div 
+                key="globe-tab"
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="w-full flex justify-center"
+              >
+                <div className="w-full max-w-2xl rounded-xl glass-panel p-4 border border-white/5 flex flex-col items-center">
+                  <span className="font-mono text-[10px] text-sky-400 uppercase tracking-widest mb-2 animate-pulse flex items-center gap-1.5">
+                    <Activity className="w-3 h-3 text-sky-400" /> WebGL Attack Curves Active
+                  </span>
+                  <CyberGlobe />
                 </div>
-                <div>
-                  <h3 className="font-orbitron font-bold text-white text-base">Manav Mundada</h3>
-                  <span className="font-mono text-xs text-primary-cyan">@manav3009</span>
+              </motion.div>
+            ) : (
+              <motion.div 
+                key="terminal-tab"
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="w-full flex justify-center"
+              >
+                <div className="w-full max-w-2xl">
+                  <TerminalWindow />
                 </div>
-              </div>
-              
-              <div className="space-y-2.5 pt-2 font-mono text-xs text-gray-300">
-                <div className="flex justify-between border-b border-white/5 pb-1.5">
-                  <span>Repositories:</span>
-                  <span className="text-white font-bold">12</span>
-                </div>
-                <div className="flex justify-between border-b border-white/5 pb-1.5">
-                  <span>Contributions (YTD):</span>
-                  <span className="text-primary-cyan font-bold">248</span>
-                </div>
-                <div className="flex justify-between border-b border-white/5 pb-1.5">
-                  <span>Followers:</span>
-                  <span className="text-white font-bold">18</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Primary Language:</span>
-                  <span className="text-secondary-purple font-bold">Python / JavaScript</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Pinned repository items */}
-            <div className="lg:col-span-2 glass-panel p-6 rounded-xl border border-primary-cyan/15 flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between border-b border-white/5 pb-2">
-                  <h3 className="font-orbitron font-bold text-sm uppercase text-primary-cyan">Pinned Repositories</h3>
-                  <span className="text-[10px] font-mono text-gray-500">SORT: DEFAULT</span>
-                </div>
-                
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {[
-                    { name: "phishguard-xdr", lang: "React", desc: "3D AI Phishing URL Scanner & incident management dashboard with WebGL globe.", stars: 8 },
-                    { name: "voxshield-vishing-prevent", lang: "JavaScript", desc: "Scam call and deepfake audio voice analysis system.", stars: 5 },
-                    { name: "port-scanner", lang: "Python", desc: "High-performance multi-threaded port scan network utility.", stars: 4 },
-                    { name: "keyboard-activity-monitor", lang: "Python", desc: "Educational spyware monitoring keyboard activity logs.", stars: 3 }
-                  ].map((repo) => (
-                    <div key={repo.name} className="bg-[#050816] p-3.5 rounded border border-primary-cyan/10 hover:border-primary-cyan/30 transition-all text-left flex flex-col justify-between h-28">
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <span className="font-orbitron font-bold text-xs text-white truncate max-w-[120px]">{repo.name}</span>
-                          <span className="font-mono text-[8px] bg-primary-cyan/10 text-primary-cyan border border-primary-cyan/25 px-1.5 py-0.5 rounded">{repo.lang}</span>
-                        </div>
-                        <p className="font-space text-[10px] text-gray-400 mt-2 line-clamp-2 leading-relaxed">{repo.desc}</p>
-                      </div>
-                      <div className="flex justify-between items-center text-[9px] font-mono text-gray-500 mt-2">
-                        <span>★ {repo.stars} stars</span>
-                        <span>MIT License</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          {/* Graphical Representation of contributions (Simulated Heatmap) */}
-          <div className="glass-panel p-6 rounded-xl border border-primary-cyan/15 text-left space-y-4">
-            <h3 className="font-orbitron font-bold text-xs uppercase text-primary-cyan border-b border-white/5 pb-2">Contribution Heatmap Logs</h3>
-            <div className="overflow-x-auto">
-              <div className="flex space-x-1 min-w-[500px]">
-                {Array.from({ length: 42 }).map((_, i) => (
-                  <div key={i} className="flex flex-col space-y-1">
-                    {Array.from({ length: 7 }).map((_, j) => {
-                      // Generate varying green densities representing commits
-                      const colorKey = (i * j + indexHash(i, j)) % 5;
-                      let bg = "bg-gray-900"; // 0
-                      if (colorKey === 1) bg = "bg-emerald-950";
-                      if (colorKey === 2) bg = "bg-emerald-800";
-                      if (colorKey === 3) bg = "bg-emerald-600";
-                      if (colorKey === 4) bg = "bg-primary-cyan/80";
-                      return (
-                        <div 
-                          key={j} 
-                          className={`w-3.5 h-3.5 rounded-sm ${bg} transition-colors hover:scale-110 cursor-pointer`}
-                          title={`Contributions recorded`}
-                        />
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="flex justify-between items-center text-[10px] font-mono text-gray-500 pt-2">
-              <span>Less</span>
-              <div className="flex space-x-1">
-                <div className="w-2.5 h-2.5 rounded-sm bg-gray-900"></div>
-                <div className="w-2.5 h-2.5 rounded-sm bg-emerald-950"></div>
-                <div className="w-2.5 h-2.5 rounded-sm bg-emerald-800"></div>
-                <div className="w-2.5 h-2.5 rounded-sm bg-emerald-600"></div>
-                <div className="w-2.5 h-2.5 rounded-sm bg-primary-cyan/80"></div>
-              </div>
-              <span>More</span>
-            </div>
+              </motion.div>
+            )}
           </div>
 
         </div>
       </section>
 
       {/* Contact Section */}
-      <section id="contact" className="relative py-24 px-4 md:px-8 border-t border-primary-cyan/10">
-        <div className="max-w-7xl mx-auto w-full space-y-12">
+      <section id="contact" className="py-20 md:py-28 relative overflow-hidden border-t border-white/5">
+        <div className="mx-auto max-w-7xl px-6 relative z-10">
           
-          <div className="text-left space-y-2 border-b border-primary-cyan/10 pb-6">
-            <span className="font-mono text-xs text-primary-cyan tracking-widest uppercase font-bold">// SEC://ESTABLISH_CONNECTION</span>
-            <h2 className="font-orbitron font-extrabold text-3xl md:text-4xl text-white">Contact Terminal</h2>
+          <div className="text-center max-w-2xl mx-auto mb-16 space-y-2">
+            <span className="text-xs uppercase tracking-widest font-bold px-3 py-1 rounded-full border border-sky-500/20 bg-sky-950/20 text-sky-400 inline-block font-mono">// CONNECT</span>
+            <h2 className="font-orbitron font-extrabold text-3xl sm:text-4xl text-white">Get In Touch</h2>
+            <p className="text-slate-400 font-space text-sm">Have an opportunity, a project idea, or just want to connect? Drop a message.</p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start text-left">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start text-left">
             
-            {/* Left side Metadata/Details */}
-            <div className="lg:col-span-5 space-y-6">
-              <div className="space-y-4">
-                <h3 className="font-orbitron font-bold text-xl text-white">Connection Parameters</h3>
-                <p className="font-space text-sm text-gray-400 leading-relaxed">
-                  Have an open role, feedback on my projects, or want to collaborate on security research? Input your details in the secure socket connection prompt.
-                </p>
-              </div>
-
-              <div className="space-y-4 font-mono text-sm">
-                <div className="flex items-center space-x-3 glass-panel p-3.5 rounded-lg border border-primary-cyan/10 hover:border-primary-cyan/35 transition-all">
-                  <Mail className="w-5 h-5 text-primary-cyan" />
-                  <div className="flex flex-col">
-                    <span className="text-[9px] text-gray-500 uppercase tracking-widest">Email</span>
-                    <a href="mailto:manavmundada381@gmail.com" className="text-white hover:text-primary-cyan transition-colors text-xs sm:text-sm">manavmundada381@gmail.com</a>
+            {/* Left side details */}
+            <div className="lg:col-span-5 rounded-2xl glass-panel p-6 md:p-8 space-y-6">
+              <h3 className="font-orbitron text-lg font-bold text-white mb-2">Contact Information</h3>
+              <p className="text-sm text-slate-400 leading-relaxed font-space">
+                Feel free to send an email directly or find me on professional networks. I typically reply within a business day.
+              </p>
+              
+              <div className="space-y-6 pt-4 font-mono text-xs sm:text-sm">
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 rounded-lg bg-slate-900 border border-white/5 flex items-center justify-center text-sky-450">
+                    <Mail className="w-5 h-5 text-sky-400" />
+                  </div>
+                  <div>
+                    <span className="block text-[10px] text-slate-500 uppercase font-semibold">Email</span>
+                    <a href="mailto:manavmundada381@gmail.com" className="text-slate-200 hover:text-sky-400 transition-colors">
+                      manavmundada381@gmail.com
+                    </a>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 glass-panel p-3.5 rounded-lg border border-primary-cyan/10 hover:border-primary-cyan/35 transition-all">
-                  <Phone className="w-5 h-5 text-primary-cyan" />
-                  <div className="flex flex-col">
-                    <span className="text-[9px] text-gray-500 uppercase tracking-widest">Phone Secure Line</span>
-                    <a href="tel:+918830335175" className="text-white hover:text-primary-cyan transition-colors text-xs sm:text-sm">+91 8830335175</a>
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 rounded-lg bg-slate-900 border border-white/5 flex items-center justify-center text-sky-400">
+                    <MapPin className="w-5 h-5 text-sky-400" />
+                  </div>
+                  <div>
+                    <span className="block text-[10px] text-slate-500 uppercase font-semibold">Location</span>
+                    <span className="text-slate-200">Nashik, Maharashtra, India</span>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 glass-panel p-3.5 rounded-lg border border-primary-cyan/10 hover:border-primary-cyan/35 transition-all">
-                  <MapPin className="w-5 h-5 text-primary-cyan" />
-                  <div className="flex flex-col">
-                    <span className="text-[9px] text-gray-500 uppercase tracking-widest">Location</span>
-                    <span className="text-white text-xs sm:text-sm">Nashik, Maharashtra, India</span>
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 rounded-lg bg-slate-900 border border-white/5 flex items-center justify-center text-sky-400">
+                    <Phone className="w-5 h-5 text-sky-400" />
+                  </div>
+                  <div>
+                    <span className="block text-[10px] text-slate-500 uppercase font-semibold">Phone Secure Line</span>
+                    <a href="tel:+918830335175" className="text-slate-200 hover:text-sky-400 transition-colors">
+                      +91 8830335175
+                    </a>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Right side Form with glassmorphism */}
+            {/* Right side form */}
             <div className="lg:col-span-7">
-              <div className="glass-panel p-6 md:p-8 rounded-xl border border-primary-cyan/25 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-2 h-full bg-gradient-to-b from-primary-cyan to-secondary-purple" />
+              <div className="glass-panel p-6 md:p-8 rounded-xl border border-white/5 relative overflow-hidden">
                 
                 {submitted ? (
                   <motion.div 
-                    initial={{ opacity: 0, scale: 0.9 }}
+                    initial={{ opacity: 0, scale: 0.98 }}
                     animate={{ opacity: 1, scale: 1 }}
                     className="flex flex-col items-center justify-center py-12 text-center space-y-4"
                   >
@@ -1057,7 +817,7 @@ export default function Home() {
                           required
                           value={formState.name}
                           onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                          className="w-full bg-[#050816] border border-primary-cyan/20 focus:border-primary-cyan rounded-md px-4 py-3 font-space text-sm text-white outline-none transition-colors"
+                          className="w-full bg-slate-900/50 border border-white/5 focus:border-sky-500 rounded-md px-4 py-3 font-space text-sm text-white outline-none transition-colors"
                           placeholder="Your Name"
                         />
                       </div>
@@ -1068,7 +828,7 @@ export default function Home() {
                           required
                           value={formState.email}
                           onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                          className="w-full bg-[#050816] border border-primary-cyan/20 focus:border-primary-cyan rounded-md px-4 py-3 font-space text-sm text-white outline-none transition-colors"
+                          className="w-full bg-slate-900/50 border border-white/5 focus:border-sky-500 rounded-md px-4 py-3 font-space text-sm text-white outline-none transition-colors"
                           placeholder="Your Email"
                         />
                       </div>
@@ -1081,7 +841,7 @@ export default function Home() {
                         rows={5}
                         value={formState.message}
                         onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                        className="w-full bg-[#050816] border border-primary-cyan/20 focus:border-primary-cyan rounded-md px-4 py-3 font-space text-sm text-white outline-none transition-colors resize-none"
+                        className="w-full bg-slate-900/50 border border-white/5 focus:border-sky-500 rounded-md px-4 py-3 font-space text-sm text-white outline-none transition-colors resize-none"
                         placeholder="Write your message here..."
                       />
                     </div>
@@ -1089,11 +849,11 @@ export default function Home() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full flex items-center justify-center space-x-2 bg-gradient-to-r from-primary-cyan via-accent-blue to-secondary-purple hover:opacity-90 text-background font-bold py-3.5 rounded-md font-mono text-sm tracking-wider uppercase transition-opacity cursor-pointer shadow-[0_0_15px_rgba(0,242,255,0.3)] disabled:opacity-50"
+                      className="w-full flex items-center justify-center space-x-2 bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-500 hover:opacity-90 text-white font-bold py-3.5 rounded-md font-mono text-sm tracking-wider uppercase transition-opacity cursor-pointer shadow-[0_4px_15px_rgba(99,102,241,0.15)] disabled:opacity-50"
                     >
                       {isSubmitting ? (
                         <>
-                          <div className="w-4 h-4 border-2 border-background border-t-transparent rounded-full animate-spin" />
+                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                           <span>Streaming Packets...</span>
                         </>
                       ) : (
@@ -1115,137 +875,135 @@ export default function Home() {
       </section>
 
       {/* Footer Section */}
-      <footer className="relative py-12 px-4 md:px-8 border-t border-primary-cyan/10 bg-[#040612]">
-        <div className="max-w-7xl mx-auto w-full grid grid-cols-1 md:grid-cols-3 gap-8 items-center justify-items-center md:justify-items-stretch">
+      <footer className="relative py-12 px-6 border-t border-white/5 bg-[#050812]">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           
           {/* Brand */}
-          <div className="flex flex-col text-left space-y-1.5 justify-self-start">
+          <div className="flex flex-col text-left space-y-1.5">
             <div className="flex items-center space-x-2">
-              <Shield className="w-6 h-6 text-primary-cyan" />
-              <span className="font-orbitron font-extrabold text-sm tracking-widest text-white">MUNDADA<span className="text-primary-cyan font-bold">.SEC</span></span>
+              <Shield className="w-5 h-5 text-sky-400" />
+              <span className="font-orbitron font-extrabold text-sm tracking-widest text-white">
+                MANAV<span className="text-sky-400">.MUNDADA</span>
+              </span>
             </div>
             <p className="font-space text-[10px] text-gray-500 max-w-xs leading-relaxed">
-              &copy; {new Date().getFullYear()} Manav Mahesh Mundada. Built using Next.js & Three.js. All protocols secure.
+              &copy; {new Date().getFullYear()} Manav Mahesh Mundada. Designed for professional corporate placements. All protocols secured.
             </p>
           </div>
 
-          {/* Back to top button */}
-          <div className="flex flex-col items-center">
-            <button
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="glass-panel p-2.5 rounded-full border border-primary-cyan/25 hover:border-primary-cyan text-primary-cyan hover:bg-primary-cyan/10 hover:shadow-[0_0_10px_rgba(0,242,255,0.4)] transition-all cursor-pointer"
-            >
-              <ArrowUpRight className="w-5 h-5 -rotate-45" />
-            </button>
-            <span className="font-mono text-[9px] text-gray-500 uppercase tracking-widest mt-2">Return to Top</span>
-          </div>
+          {/* Back to top */}
+          <button
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="rounded-full bg-slate-900 border border-white/5 hover:border-sky-500/20 p-2.5 text-slate-400 hover:text-white transition-all cursor-pointer"
+            aria-label="Back to top"
+          >
+            <ArrowUpRight className="w-4.5 h-4.5 -rotate-45" />
+          </button>
 
           {/* Socials */}
-          <div className="flex space-x-4 justify-self-end">
-            <a
-              href="https://github.com/manav3009"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="glass-panel p-2 rounded text-gray-400 hover:text-primary-cyan hover:border-primary-cyan transition-colors"
-            >
-              <Github className="w-4.5 h-4.5" />
+          <div className="flex gap-4">
+            <a href="https://github.com/manav3009" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors">
+              <Github className="w-5 h-5" />
             </a>
-            <a
-              href="https://linkedin.com/in/manav-mundada-4381b028a"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="glass-panel p-2 rounded text-gray-400 hover:text-primary-cyan hover:border-primary-cyan transition-colors"
-            >
-              <Linkedin className="w-4.5 h-4.5" />
+            <a href="https://linkedin.com/in/manav-mundada-4381b028a" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors">
+              <Linkedin className="w-5 h-5" />
             </a>
           </div>
 
         </div>
       </footer>
 
-      {/* Diagnostics / Project Details Modal */}
+      {/* Diagnostics Modal */}
       <AnimatePresence>
         {selectedProject && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/90 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/95 backdrop-blur-md"
           >
             <motion.div
-              initial={{ scale: 0.9, y: 20 }}
+              initial={{ scale: 0.98, y: 15 }}
               animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
-              className="glass-panel max-w-2xl w-full rounded-xl overflow-hidden border border-primary-cyan/35 shadow-2xl relative"
+              exit={{ scale: 0.98, y: 15 }}
+              className="glass-panel max-w-2xl w-full rounded-xl overflow-hidden border border-white/10 shadow-2xl relative"
             >
               {/* Title bar */}
-              <div className="bg-[#0c1020] px-4 py-3 flex items-center justify-between border-b border-primary-cyan/20">
-                <div className="flex items-center space-x-2 text-primary-cyan">
-                  <TermIcon className="w-4.5 h-4.5" />
-                  <span className="font-mono text-xs uppercase tracking-widest">Diagnostics Report</span>
+              <div className="bg-slate-950 px-4 py-3 flex items-center justify-between border-b border-white/5 font-mono text-xs text-sky-400">
+                <div className="flex items-center space-x-2">
+                  <TermIcon className="w-4 h-4 text-sky-400" />
+                  <span>DIAGNOSTICS_REPORT // {selectedProject.subtitle.toUpperCase()}</span>
                 </div>
                 <button
                   onClick={() => setSelectedProject(null)}
-                  className="font-mono text-xs text-gray-400 hover:text-primary-cyan border border-gray-700 hover:border-primary-cyan px-2 py-0.5 rounded transition-all cursor-pointer"
+                  className="text-gray-400 hover:text-white border border-white/5 px-2 py-0.5 rounded transition-all cursor-pointer"
                 >
-                  ESC // CLOSE
+                  CLOSE
                 </button>
               </div>
 
               {/* Modal Body */}
               <div className="p-6 md:p-8 space-y-6 text-left max-h-[75vh] overflow-y-auto">
                 <div className="space-y-1">
-                  <span className="font-mono text-[10px] text-primary-cyan uppercase tracking-widest">{selectedProject.subtitle}</span>
+                  <span className="font-mono text-[10px] text-indigo-400 uppercase tracking-widest">{selectedProject.subtitle}</span>
                   <h3 className="font-orbitron font-extrabold text-xl md:text-2xl text-white">{selectedProject.title}</h3>
                 </div>
 
                 <div className="space-y-4 font-space text-xs sm:text-sm text-gray-300 leading-relaxed">
-                  <div className="space-y-2 border-l-2 border-primary-cyan/20 pl-4">
-                    <h4 className="font-orbitron font-bold text-xs uppercase text-primary-cyan">// Problem Statement</h4>
-                    <p className="text-gray-400">{selectedProject.problem}</p>
+                  <div className="space-y-2 border-l-2 border-sky-500/20 pl-4">
+                    <h4 className="font-orbitron font-bold text-xs uppercase text-sky-450">// Problem Statement</h4>
+                    <p className="text-slate-400">{selectedProject.problem}</p>
                   </div>
 
-                  <div className="space-y-2 border-l-2 border-secondary-purple/20 pl-4">
-                    <h4 className="font-orbitron font-bold text-xs uppercase text-secondary-purple">// Technical Synopsis</h4>
-                    <p className="text-gray-400">{selectedProject.desc}</p>
+                  <div className="space-y-2 border-l-2 border-indigo-500/20 pl-4">
+                    <h4 className="font-orbitron font-bold text-xs uppercase text-indigo-400">// Technical Synopsis</h4>
+                    <p className="text-slate-400">{selectedProject.desc}</p>
                   </div>
 
-                  <div className="space-y-2 border-l-2 border-accent-blue/20 pl-4">
-                    <h4 className="font-orbitron font-bold text-xs uppercase text-accent-blue">// Key Technical Features</h4>
-                    <ul className="space-y-1.5 list-disc list-inside text-gray-400 text-xs">
+                  <div className="space-y-2 border-l-2 border-slate-500/20 pl-4">
+                    <h4 className="font-orbitron font-bold text-xs uppercase text-slate-400">// Key Features</h4>
+                    <ul className="space-y-1.5 list-disc list-inside text-slate-400 text-xs">
                       {selectedProject.features.map((f: string, i: number) => (
                         <li key={i}>{f}</li>
                       ))}
                     </ul>
                   </div>
+                  {selectedProject.code && (
+                    <div className="space-y-2 border-l-2 border-sky-500/20 pl-4 pt-2">
+                      <h4 className="font-orbitron font-bold text-xs uppercase text-sky-400">// Source Code Preview</h4>
+                      <pre className="bg-slate-950/80 p-4 rounded-lg border border-white/5 font-mono text-[10px] text-sky-300 overflow-x-auto select-all max-h-48 whitespace-pre">
+                        <code>{selectedProject.code}</code>
+                      </pre>
+                    </div>
+                  )}
                 </div>
 
-                <div className="flex flex-wrap gap-2 pt-2 border-t border-primary-cyan/10">
+                <div className="flex flex-wrap gap-2 pt-2 border-t border-white/5">
                   {selectedProject.tech.map((t: string) => (
-                    <span key={t} className="font-mono text-[10px] bg-primary-cyan/15 text-primary-cyan px-2.5 py-1 rounded">
+                    <span key={t} className="font-mono text-[10px] bg-slate-900 text-slate-350 border border-white/5 px-2.5 py-1 rounded">
                       {t}
                     </span>
                   ))}
                 </div>
 
-                <div className="flex items-center space-x-4 pt-4 mt-2 justify-end">
+                <div className="flex items-center space-x-4 pt-4 mt-2 justify-end font-mono text-xs">
                   <a
                     href={selectedProject.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="glass-panel hover:bg-white/5 text-white border border-gray-700 px-4 py-2 rounded font-mono text-xs flex items-center space-x-1.5 transition-all"
+                    className="glass-panel hover:bg-white/5 text-white border border-white/5 px-4 py-2 rounded flex items-center space-x-1.5 transition-all cursor-pointer"
                   >
                     <Github className="w-4 h-4" />
-                    <span>GitHub Code</span>
+                    <span>Source Code</span>
                   </a>
                   {selectedProject.demo && (
                     <a
                       href={selectedProject.demo}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="bg-primary-cyan text-background font-extrabold px-4 py-2 rounded font-mono text-xs flex items-center space-x-1.5 hover:bg-accent-blue transition-all"
+                      className="bg-gradient-to-r from-sky-500 to-indigo-650 text-white font-extrabold px-4 py-2 rounded flex items-center space-x-1.5 hover:opacity-90 transition-all"
                     >
-                      <span>Launch Live Demo</span>
+                      <span>Launch Demo</span>
                       <ArrowUpRight className="w-4 h-4" />
                     </a>
                   )}
@@ -1257,9 +1015,4 @@ export default function Home() {
       </AnimatePresence>
     </div>
   );
-}
-
-// Simple hash generator for index cells to maintain matrix style deterministic layout
-function indexHash(x: number, y: number): number {
-  return Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 10;
 }

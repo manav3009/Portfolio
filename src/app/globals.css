@@ -1,12 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 :root {
-  --background: #050816;
-  --foreground: #f3f4f6;
-  --primary-cyan: #00f2ff;
-  --secondary-purple: #a855f7;
-  --accent-blue: #3b82f6;
+  --background: #0A0F1D;
+  --foreground: #F8FAFC;
+  --primary-cyan: #0EA5E9;       /* Corporate Steel Cyan */
+  --secondary-purple: #6366F1;   /* Corporate Indigo Accent */
+  --accent-blue: #3B82F6;        /* Slate Blue */
+  --card-bg: rgba(15, 23, 42, 0.65);
 }
 
 @theme {
@@ -16,15 +17,17 @@
   --color-secondary-purple: var(--secondary-purple);
   --color-accent-blue: var(--accent-blue);
   
-  --font-orbitron: "Orbitron", sans-serif;
-  --font-space: "Space Grotesk", sans-serif;
+  --font-orbitron: "Plus Jakarta Sans", sans-serif; /* Clean modern geometric sans-serif for headings */
+  --font-space: "Inter", sans-serif;               /* Standard high-legibility corporate sans-serif for text */
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
 }
 
 /* Base Body Styles */
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: 'Inter', sans-serif;
   overflow-x: hidden;
   position: relative;
 }
@@ -35,145 +38,128 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #050816;
+  background: #0A0F1D;
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #00f2ff, #a855f7);
+  background: rgba(255, 255, 255, 0.1);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #00f2ff;
+  background: var(--primary-cyan);
 }
 
-/* Cyber Grid Background */
-.cyber-grid {
+/* Noise overlay - reduced for clean corporate look */
+.noise-overlay::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  opacity: 0.008;
+  pointer-events: none;
+  z-index: 99;
+}
+
+/* Grid Background - subtle and clean */
+.grid-bg {
   background-size: 50px 50px;
   background-image: 
-    linear-gradient(to right, rgba(0, 242, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 242, 255, 0.04) 1px, transparent 1px);
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
+    linear-gradient(to right, rgba(255, 255, 255, 0.008) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.008) 1px, transparent 1px);
 }
 
-/* Glowing Radial Vignette */
-.cyber-glow {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  background: 
-    radial-gradient(circle at 10% 20%, rgba(168, 85, 247, 0.08) 0%, transparent 40%),
-    radial-gradient(circle at 90% 80%, rgba(0, 242, 255, 0.08) 0%, transparent 40%);
-}
-
-/* Glassmorphism Panel styles */
+/* Glassmorphism Panel - Sleek SaaS Widget Style */
 .glass-panel {
-  background: rgba(10, 15, 30, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(0, 242, 255, 0.15);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--card-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glass-panel:hover {
-  border-color: rgba(0, 242, 255, 0.3);
-  box-shadow: 0 8px 32px 0 rgba(0, 242, 255, 0.1);
+  border-color: rgba(99, 102, 241, 0.35);
+  background: rgba(15, 23, 42, 0.8);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3), 0 0 1px 1px rgba(99, 102, 241, 0.1) inset;
 }
 
-/* Cyber Terminal / Matrix Rain Style text scan */
-.cyber-scanner {
-  position: relative;
-  overflow: hidden;
+/* Marquee Scrolling Animation */
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 30s linear infinite;
 }
 
-.cyber-scanner::after {
-  content: '';
-  position: absolute;
-  top: -100%;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 242, 255, 0.1) 50%,
-    transparent 100%
-  );
-  animation: scan 4s linear infinite;
-  pointer-events: none;
+.animate-marquee-reverse {
+  display: flex;
+  width: max-content;
+  animation: marquee-reverse 30s linear infinite;
 }
 
-@keyframes scan {
-  0% { top: -100%; }
-  100% { top: 100%; }
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
 
-/* Cyber Border Glow */
-.cyber-border-glow {
-  box-shadow: 0 0 15px rgba(0, 242, 255, 0.25);
-  border: 1px solid #00f2ff;
+@keyframes marquee-reverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
 }
 
-.cyber-border-glow-purple {
-  box-shadow: 0 0 15px rgba(168, 85, 247, 0.25);
-  border: 1px solid #a855f7;
+/* Floating Animation - soft and minimal */
+.animate-float {
+  animation: float 6s ease-in-out infinite;
 }
 
-/* Cursor Glow Overlay */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* Soft Radial glow blob for corporate backdrops */
+.animate-blob {
+  animation: blob 12s infinite ease-in-out;
+}
+
+@keyframes blob {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate(15px, -15px) scale(1.05);
+    opacity: 1;
+  }
+}
+
+/* Interactive Cursor Glow */
 .cursor-glow {
-  width: 300px;
-  height: 300px;
-  background: radial-gradient(circle, rgba(0, 242, 255, 0.15) 0%, transparent 70%);
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.04) 0%, transparent 70%);
   border-radius: 50%;
   position: fixed;
   pointer-events: none;
   transform: translate(-50%, -50%);
   z-index: 9999;
   mix-blend-mode: screen;
+  transition: opacity 0.3s ease;
 }
 
-/* Typing Caret Animation */
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
+/* Professional double ring avatar borders */
+.avatar-ring-outer {
+  position: relative;
+  padding: 6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.3) 0%, rgba(99, 102, 241, 0.3) 100%);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
 }
 
-.caret-blink::after {
-  content: '|';
-  color: #00f2ff;
-  animation: blink 1s infinite;
-}
-
-/* Noise overlay */
-.noise-overlay {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  opacity: 0.015;
-  pointer-events: none;
-  z-index: 2;
-}
-
-/* Micro-animations */
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-}
-
-.animate-float {
-  animation: float 4s ease-in-out infinite;
-}
-
-@keyframes pulse-glow {
-  0%, 100% { opacity: 0.3; filter: drop-shadow(0 0 5px rgba(0,242,255,0.4)); }
-  50% { opacity: 0.8; filter: drop-shadow(0 0 15px rgba(0,242,255,0.8)); }
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 2s infinite ease-in-out;
+.avatar-ring-inner {
+  padding: 2px;
+  border-radius: 50%;
+  background: #0A0F1D;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
