@@ -91,7 +91,7 @@ export default function Home() {
           Accept: "application/json"
         },
         body: JSON.stringify({
-          access_key: "YOUR_ACCESS_KEY_HERE", // User will replace this with their key from web3forms.com
+          access_key: "2eb78518-92cf-4880-b251-a99e2c2df34f", // User's Web3Forms key
           name: formState.name,
           email: formState.email,
           message: formState.message,
