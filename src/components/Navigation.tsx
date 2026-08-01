@@ -1,14 +1,16 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Shield, Search } from 'lucide-react';
+import { Menu, X, Shield, Search, Download } from 'lucide-react';
 import { Github, Linkedin } from '@/components/SocialIcons';
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
-  { label: 'Tech Stack', href: '#tech-stack' },
+  { label: 'Education', href: '#education' },
+  { label: 'Skills', href: '#tech-stack' },
+  { label: 'Experience', href: '#experience' },
   { label: 'Projects', href: '#projects' },
-  { label: 'Achievements', href: '#achievements' },
+  { label: 'Certifications', href: '#certifications' },
   { label: 'SecOps Lab', href: '#secops-lab' },
   { label: 'Contact', href: '#contact' },
 ];
@@ -21,16 +23,13 @@ export default function Navigation() {
 
   useEffect(() => {
     const handleScroll = () => {
-      // Set scrolled state
       setScrolled(window.scrollY > 40);
 
-      // Calculate scroll progress percentage
       const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
       if (totalHeight > 0) {
         setScrollProgress((window.scrollY / totalHeight) * 100);
       }
 
-      // Track active section
       const sections = NAV_LINKS.map(link => link.href.substring(1));
       let current = 'home';
 
@@ -53,17 +52,17 @@ export default function Navigation() {
   return (
     <header className={`sticky top-0 z-40 w-full transition-all duration-300 ${
       scrolled 
-        ? 'border-b border-white/5 bg-[#0A0F1D]/75 backdrop-blur-md shadow-lg' 
+        ? 'border-b border-white/10 bg-[#0A0F1D]/85 backdrop-blur-md shadow-xl' 
         : 'border-b border-transparent bg-transparent'
     }`}>
       {/* Top Gradient Scroll Progress Bar */}
       <div 
-        className="fixed top-0 left-0 h-[2.5px] bg-gradient-to-r from-sky-500 to-indigo-500 origin-[0%] z-50 transition-all duration-75"
+        className="fixed top-0 left-0 h-[2.5px] bg-gradient-to-r from-sky-500 via-indigo-500 to-emerald-400 origin-[0%] z-50 transition-all duration-75"
         style={{ width: `${scrollProgress}%` }}
       />
 
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        {/* Logo/Brand - Corporate Geometric Style */}
+        {/* Logo/Brand */}
         <a 
           href="#" 
           onClick={(e) => {
@@ -72,8 +71,8 @@ export default function Navigation() {
           }}
           className="flex items-center gap-2.5 font-orbitron text-sm md:text-base font-bold tracking-widest text-white group"
         >
-          <div className="p-1.5 rounded-lg bg-slate-900 border border-white/10 flex items-center justify-center shadow-inner group-hover:border-sky-500/30 transition-colors">
-            <Shield className="w-4 h-4 text-sky-400 filter drop-shadow-[0_0_4px_rgba(14,165,233,0.3)]" />
+          <div className="p-1.5 rounded-lg bg-slate-900 border border-sky-500/20 flex items-center justify-center shadow-inner group-hover:border-sky-500/50 transition-colors">
+            <Shield className="w-4 h-4 text-sky-400 filter drop-shadow-[0_0_4px_rgba(14,165,233,0.4)]" />
           </div>
           <span>
             MANAV<span className="text-sky-400">.MUNDADA</span>
@@ -81,7 +80,7 @@ export default function Navigation() {
         </a>
 
         {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-6 text-xs lg:text-sm font-semibold text-slate-400 font-space">
+        <nav className="hidden lg:flex items-center gap-5 text-xs font-semibold text-slate-400 font-space">
           {NAV_LINKS.map((link) => (
             <a
               key={link.label}
@@ -100,27 +99,27 @@ export default function Navigation() {
           ))}
         </nav>
 
-        {/* Actions (Mock Search + Let's Talk CTA) */}
-        <div className="hidden md:flex items-center gap-4">
-          <button 
-            onClick={() => alert("Search functionality active on production shell via prompt command 'help'!")}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/5 bg-slate-900/60 hover:bg-slate-800 text-[11px] text-slate-400 hover:text-white transition-all cursor-pointer font-space"
+        {/* Actions */}
+        <div className="hidden md:flex items-center gap-3">
+          <a 
+            href="/MANAV_CV.pdf"
+            download="Manav_Mundada_CV.pdf"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 bg-slate-900/80 hover:bg-slate-800 text-xs text-slate-300 hover:text-white transition-all font-mono"
           >
-            <Search className="w-3.5 h-3.5" />
-            <span>Search</span>
-            <kbd className="text-[9px] opacity-60 bg-slate-950 px-1 py-0.5 rounded font-mono border border-white/10">⌘K</kbd>
-          </button>
+            <Download className="w-3.5 h-3.5 text-sky-400" />
+            <span>CV</span>
+          </a>
 
           <a 
             href="#contact" 
-            className="rounded-full bg-gradient-to-r from-sky-500 to-indigo-500 px-5 py-2 text-xs font-semibold text-white transition-all hover:scale-105 hover:shadow-[0_4px_15px_rgba(99,102,241,0.25)]"
+            className="rounded-full bg-gradient-to-r from-sky-500 to-indigo-500 px-4 py-1.5 text-xs font-semibold text-white transition-all hover:scale-105 hover:shadow-[0_4px_15px_rgba(99,102,241,0.25)]"
           >
             Let's Talk
           </a>
         </div>
 
         {/* Mobile Menu Button */}
-        <div className="flex md:hidden items-center">
+        <div className="flex lg:hidden items-center">
           <button
             onClick={() => setIsOpen(!isOpen)}
             className="text-slate-400 hover:text-white transition-colors focus:outline-none"
@@ -132,26 +131,26 @@ export default function Navigation() {
 
       {/* Mobile Drawer Navigation */}
       <div 
-        className={`md:hidden fixed inset-x-0 z-40 bg-[#0A0F1D]/98 border-b border-white/5 backdrop-blur-lg transform transition-transform duration-300 ease-in-out ${
+        className={`lg:hidden fixed inset-x-0 z-40 bg-[#0A0F1D]/98 border-b border-white/10 backdrop-blur-lg transform transition-transform duration-300 ease-in-out ${
           isOpen ? 'translate-y-0' : '-translate-y-full'
-        } h-[420px] pt-16 px-6`}
+        } h-[460px] pt-16 px-6`}
       >
-        <div className="flex flex-col space-y-4 pt-4 text-center">
+        <div className="flex flex-col space-y-3 pt-2 text-center">
           {NAV_LINKS.map((link) => (
             <a
               key={link.label}
               href={link.href}
               onClick={() => setIsOpen(false)}
-              className={`font-space py-2 text-base font-semibold tracking-wide transition-colors ${
+              className={`font-space py-1.5 text-sm font-semibold tracking-wide transition-colors ${
                 activeSection === link.href.substring(1)
-                  ? 'text-white'
+                  ? 'text-sky-400 font-bold'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
               {link.label}
             </a>
           ))}
-          <div className="flex justify-center gap-6 pt-6 border-t border-white/5">
+          <div className="flex justify-center gap-6 pt-4 border-t border-white/10">
             <a
               href="https://github.com/manav3009"
               target="_blank"
@@ -167,6 +166,13 @@ export default function Navigation() {
               className="text-slate-400 hover:text-white transition-colors"
             >
               <Linkedin className="w-5 h-5" />
+            </a>
+            <a
+              href="/MANAV_CV.pdf"
+              download="Manav_Mundada_CV.pdf"
+              className="text-sky-400 hover:text-white font-mono text-xs flex items-center gap-1"
+            >
+              <Download className="w-4 h-4" /> Download CV
             </a>
           </div>
         </div>
