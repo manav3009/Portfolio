@@ -100,14 +100,25 @@ export default function Navigation() {
         </nav>
 
         {/* Actions */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-2">
           <a 
             href="/MANAV_CV.pdf"
-            download="Manav_Mundada_CV.pdf"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 bg-slate-900/80 hover:bg-slate-800 text-xs text-slate-300 hover:text-white transition-all font-mono"
+            download="Manav_Mundada_General_CV.pdf"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 bg-slate-900/80 hover:bg-slate-800 text-[11px] text-slate-300 hover:text-white transition-all font-mono"
+            title="Download General Resume"
           >
             <Download className="w-3.5 h-3.5 text-sky-400" />
-            <span>CV</span>
+            <span>General CV</span>
+          </a>
+
+          <a 
+            href="/Manav_Mundada_CV.pdf"
+            download="Manav_Mundada_College_CV.pdf"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-sky-500/30 bg-sky-950/40 hover:bg-sky-900/60 text-[11px] text-sky-300 hover:text-white transition-all font-mono"
+            title="Download College Placement Resume"
+          >
+            <Download className="w-3.5 h-3.5 text-indigo-400" />
+            <span>College CV</span>
           </a>
 
           <a 
@@ -133,7 +144,7 @@ export default function Navigation() {
       <div 
         className={`lg:hidden fixed inset-x-0 z-40 bg-[#0A0F1D]/98 border-b border-white/10 backdrop-blur-lg transform transition-transform duration-300 ease-in-out ${
           isOpen ? 'translate-y-0' : '-translate-y-full'
-        } h-[460px] pt-16 px-6`}
+        } h-[480px] pt-16 px-6`}
       >
         <div className="flex flex-col space-y-3 pt-2 text-center">
           {NAV_LINKS.map((link) => (
@@ -150,7 +161,23 @@ export default function Navigation() {
               {link.label}
             </a>
           ))}
-          <div className="flex justify-center gap-6 pt-4 border-t border-white/10">
+          <div className="flex flex-wrap justify-center items-center gap-3 pt-4 border-t border-white/10">
+            <a
+              href="/MANAV_CV.pdf"
+              download="Manav_Mundada_General_CV.pdf"
+              className="text-slate-300 hover:text-white font-mono text-xs flex items-center gap-1 bg-slate-900 border border-white/10 px-3 py-1.5 rounded-lg"
+            >
+              <Download className="w-3.5 h-3.5 text-sky-400" /> General CV
+            </a>
+            <a
+              href="/Manav_Mundada_CV.pdf"
+              download="Manav_Mundada_College_CV.pdf"
+              className="text-sky-300 hover:text-white font-mono text-xs flex items-center gap-1 bg-sky-950/40 border border-sky-500/30 px-3 py-1.5 rounded-lg"
+            >
+              <Download className="w-3.5 h-3.5 text-indigo-400" /> College CV
+            </a>
+          </div>
+          <div className="flex justify-center gap-6 pt-3">
             <a
               href="https://github.com/manav3009"
               target="_blank"
@@ -166,13 +193,6 @@ export default function Navigation() {
               className="text-slate-400 hover:text-white transition-colors"
             >
               <Linkedin className="w-5 h-5" />
-            </a>
-            <a
-              href="/MANAV_CV.pdf"
-              download="Manav_Mundada_CV.pdf"
-              className="text-sky-400 hover:text-white font-mono text-xs flex items-center gap-1"
-            >
-              <Download className="w-4 h-4" /> Download CV
             </a>
           </div>
         </div>

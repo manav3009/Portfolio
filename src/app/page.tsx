@@ -381,17 +381,18 @@ window.addEventListener("keydown", (event) => {
                 Contact Me
               </a>
               <a 
-                href="#projects" 
-                className="rounded-full border border-white/10 bg-slate-900/60 px-6 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-900 hover:text-white transition-all text-center"
+                href="/MANAV_CV.pdf" 
+                download="Manav_Mundada_General_CV.pdf"
+                className="rounded-full border border-white/10 bg-slate-900/80 px-5 py-3 text-xs font-semibold text-slate-200 hover:bg-slate-900 hover:text-white transition-all text-center flex items-center justify-center gap-2 cursor-pointer font-mono"
               >
-                View Projects
+                <Download className="w-4 h-4 text-sky-400" /> General CV
               </a>
               <a 
-                href="/MANAV_CV.pdf" 
-                download="Manav_Mundada_CV.pdf"
-                className="rounded-full border border-white/10 bg-slate-900/60 px-6 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-900 hover:text-white transition-all text-center flex items-center justify-center gap-2 cursor-pointer font-mono"
+                href="/Manav_Mundada_CV.pdf" 
+                download="Manav_Mundada_College_CV.pdf"
+                className="rounded-full border border-sky-500/30 bg-sky-950/40 px-5 py-3 text-xs font-semibold text-sky-300 hover:bg-sky-900 hover:text-white transition-all text-center flex items-center justify-center gap-2 cursor-pointer font-mono"
               >
-                <Download className="w-4 h-4 text-sky-400" /> Download Resume
+                <Download className="w-4 h-4 text-indigo-400" /> College Placement CV
               </a>
             </motion.div>
 
