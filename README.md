@@ -1,18 +1,17 @@
-# Manav M. Mundada — Portfolio
+# Manav M. Mundada — Cybersecurity Portfolio
 
-Personal cybersecurity portfolio for **Manav M. Mundada**, built with Next.js and Tailwind CSS.
+Personal cybersecurity portfolio for **Manav M. Mundada**, built with Next.js, Tailwind CSS, and Framer Motion.
 
-Live URL: [https://manav-mundada-portfolio.vercel.app](https://manav-mundada-portfolio.vercel.app)
+**Live URL:** [https://manav-mundada-portfolio.vercel.app](https://manav-mundada-portfolio.vercel.app)
 
-## Sections
+## Features
 
-- **About** — Summary and academic background
-- **Technical Skills** — Cybersecurity, security tools, programming, frameworks, and networking
-- **Projects** — AttackTrace, CallShield AI, and PortScanner Pro with GitHub and live demo links
-- **Technical Practical Experience & Leadership** — Splunk practical work and campus/community roles
-- **Education & Certifications** — Degree, scores, and completed certifications
-- **Resume** — Direct download of the latest resume PDF (`/Manav_Mundada_Resume.pdf`)
-- **Contact** — Direct email, phone, and Web3Forms contact form
+- **Hero & Metrics** — Profile overview, headshot, resume download, clickable phone/email, GitHub & LinkedIn links, and key highlights
+- **About & Technical Skills** — Clear breakdown of Cybersecurity, Security Tools, Programming, Frameworks, and Networking
+- **Featured Security Projects** — 2×2 showcase of **AttackTrace**, **CallShield AI**, **PortScanner Pro**, and **PhishGuard XDR**, each with a details modal, GitHub link, and live app link
+- **Scrolling Certifications** — Smooth horizontal auto-scrolling certificates strip with pause/resume and grid toggle
+- **Experience, Leadership & Education** — Splunk practical work, T&P and CyberX.Nashik leadership roles, CTF/activities, and academic history
+- **Contact** — Working Web3Forms submission, pre-filled `mailto:` fallback, clickable phone (`+91 8830335175`), and one-click copy buttons
 
 ## Local Development
 
@@ -29,4 +28,4 @@ npm run build
 
 ## Deployment
 
-Connected to Vercel via the `main` branch of `https://github.com/manav3009/Portfolio.git` at `https://manav-mundada-portfolio.vercel.app`.
+Hosted on Vercel (`project-working/cyber-portfolio`) and served at `https://manav-mundada-portfolio.vercel.app`.

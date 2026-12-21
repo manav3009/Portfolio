@@ -1,18 +1,21 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 @import "tailwindcss";
 
 :root {
-  --background: #0b1120;
+  --background: #090d16;
   --foreground: #f1f5f9;
-  --surface: #111827;
+  --surface: rgba(15, 23, 42, 0.72);
+  --surface-hover: rgba(15, 23, 42, 0.92);
   --border: rgba(148, 163, 184, 0.16);
   --accent: #38bdf8;
+  --accent-indigo: #818cf8;
 }
 
 @theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 html {
@@ -25,14 +28,81 @@ body {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.6;
   overflow-x: hidden;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.11), transparent 65%),
+    radial-gradient(ellipse 50% 35% at 90% 15%, rgba(99, 102, 241, 0.08), transparent 60%);
 }
 
+.font-display {
+  font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Subtle dot/grid background for header area */
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Polished surface card */
+.surface-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  backdrop-filter: blur(10px);
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.surface-card:hover {
+  border-color: rgba(56, 189, 248, 0.35);
+  background: var(--surface-hover);
+  box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.7);
+}
+
+/* Smooth infinite horizontal certificates scroll */
+.cert-marquee-mask {
+  mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+}
+
+.cert-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 1.25rem;
+  animation: certScroll 34s linear infinite;
+}
+
+.cert-marquee-track.paused,
+.cert-marquee-wrapper:hover .cert-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes certScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cert-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
+}
+
+/* Clean Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b1120;
+  background: #090d16;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -42,15 +112,4 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(56, 189, 248, 0.5);
-}
-
-.card {
-  background: rgba(17, 24, 39, 0.72);
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  transition: border-color 0.2s ease, transform 0.2s ease;
-}
-
-.card:hover {
-  border-color: rgba(56, 189, 248, 0.35);
 }
