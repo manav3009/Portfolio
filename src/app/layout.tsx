@@ -1,27 +1,29 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import CursorGlow from "@/components/CursorGlow";
 
 export const metadata: Metadata = {
-  title: "Manav Mahesh Mundada | Cybersecurity & Frontend Developer Portfolio",
-  description: "IT Engineering student specializing in Cybersecurity, Networking, and Frontend Development. Check out my projects and certifications.",
+  title: "Manav M. Mundada | Cybersecurity Portfolio",
+  description:
+    "Final-year B.Tech IT student focused on Cybersecurity, SOC Operations, and Application Security.",
   keywords: [
-    "Manav Mahesh Mundada",
     "Manav Mundada",
-    "Cybersecurity Portfolio",
-    "Frontend Developer Nashik",
-    "K.K.Wagh IT Engineering",
-    "PhishGuard XDR",
+    "Manav M. Mundada",
+    "Cybersecurity",
+    "SOC Operations",
+    "Application Security",
+    "KKWIEER Nashik",
+    "AttackTrace",
     "CallShield AI",
-    "Vishing Detection"
+    "PortScanner Pro",
   ],
-  authors: [{ name: "Manav Mahesh Mundada" }],
+  authors: [{ name: "Manav M. Mundada" }],
   openGraph: {
-    title: "Manav Mahesh Mundada | Cybersecurity & Frontend Developer",
-    description: "IT Engineering student specializing in Cybersecurity, Networking, and Frontend Development.",
+    title: "Manav M. Mundada | Cybersecurity Portfolio",
+    description:
+      "Final-year B.Tech IT student focused on Cybersecurity, SOC Operations, and Application Security.",
     type: "website",
     locale: "en_US",
-  }
+  },
 };
 
 export default function RootLayout({
@@ -34,11 +36,7 @@ export default function RootLayout({
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
       </head>
-      <body className="antialiased min-h-screen">
-        <CursorGlow />
-        <div className="cyber-grid" />
-        <div className="cyber-glow" />
-        <div className="noise-overlay" />
+      <body className="antialiased min-h-screen bg-[#0b1120] text-slate-100">
         {children}
       </body>
     </html>
