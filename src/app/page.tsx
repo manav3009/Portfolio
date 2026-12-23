@@ -462,7 +462,7 @@ export default function Home() {
             {/* Key Metrics Strip */}
             <div className="mt-14 grid grid-cols-2 md:grid-cols-4 gap-4">
               {[
-                { label: 'B.Tech IT CGPA', value: '8.16 / 10', sub: 'KKWIEER (2023–2027)' },
+                { label: 'B.Tech IT CGPA', value: '8.16 / 10', sub: 'Up to 7th Sem · KKWIEER' },
                 { label: 'Live Security Projects', value: '4 Deployed', sub: 'SOC, ML, Recon & XDR' },
                 { label: 'Detection Rules', value: '30 Rules', sub: '13 Built-in + 17 Sigma' },
                 { label: 'Certifications', value: '6 Verified', sub: 'Cisco, AWS, EC-Council' },
@@ -868,7 +868,7 @@ export default function Home() {
                   </p>
                 </div>
                 <div className="pt-4 border-t border-slate-800 flex items-center justify-between text-sm">
-                  <span className="text-slate-400">Cumulative GPA</span>
+                  <span className="text-slate-400">CGPA (up to 7th Sem)</span>
                   <span className="font-semibold text-emerald-400">8.16 / 10</span>
                 </div>
               </div>
