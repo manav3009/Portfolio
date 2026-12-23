@@ -453,7 +453,7 @@ export default function Home() {
                     />
                   </div>
                   <div className="mt-4 lg:mt-0 lg:absolute lg:-bottom-3 lg:left-1/2 lg:-translate-x-1/2 whitespace-nowrap mx-auto w-fit rounded-full border border-slate-700/80 bg-[#0f172a]/95 px-4 py-1.5 text-xs font-medium text-slate-200 shadow-lg backdrop-blur-md">
-                    B.Tech IT · KKWIEER · <span className="text-emerald-400 font-semibold">CGPA 8.10</span>
+                    B.Tech IT · KKWIEER · <span className="text-emerald-400 font-semibold">CGPA 8.16</span>
                   </div>
                 </div>
               </motion.div>
@@ -462,7 +462,7 @@ export default function Home() {
             {/* Key Metrics Strip */}
             <div className="mt-14 grid grid-cols-2 md:grid-cols-4 gap-4">
               {[
-                { label: 'B.Tech IT CGPA', value: '8.10 / 10', sub: 'KKWIEER (2023–2027)' },
+                { label: 'B.Tech IT CGPA', value: '8.16 / 10', sub: 'KKWIEER (2023–2027)' },
                 { label: 'Live Security Projects', value: '4 Deployed', sub: 'SOC, ML, Recon & XDR' },
                 { label: 'Detection Rules', value: '30 Rules', sub: '13 Built-in + 17 Sigma' },
                 { label: 'Certifications', value: '6 Verified', sub: 'Cisco, AWS, EC-Council' },
@@ -869,7 +869,7 @@ export default function Home() {
                 </div>
                 <div className="pt-4 border-t border-slate-800 flex items-center justify-between text-sm">
                   <span className="text-slate-400">Cumulative GPA</span>
-                  <span className="font-semibold text-emerald-400">8.10 / 10</span>
+                  <span className="font-semibold text-emerald-400">8.16 / 10</span>
                 </div>
               </div>
 
